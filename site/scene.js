@@ -535,8 +535,17 @@ function mount(host) {
     lb.makeEmpty();
     obj.traverse(o => {
       if (!o.geometry || o.userData.noFit) return;
-      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-      gBox.copy(o.geometry.boundingBox);
+      /* An InstancedMesh's geometry box is the UNIT shape, not where the
+         instances actually are, so a scene built from instances would fit to
+         one cylinder and zoom to nothing. computeBoundingBox() on the mesh
+         walks the instance matrices. */
+      if (o.isInstancedMesh) {
+        if (!o.boundingBox) o.computeBoundingBox();
+        gBox.copy(o.boundingBox);
+      } else {
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        gBox.copy(o.geometry.boundingBox);
+      }
       gBox.applyMatrix4(mTmp.multiplyMatrices(mInv, o.matrixWorld));
       lb.union(gBox);
     });
