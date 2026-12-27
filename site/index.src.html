@@ -71,7 +71,14 @@ header nav a:hover{color:var(--fg)}
 
 /* shelves */
 .shelf{background:transparent;padding:0 0 clamp(84px,10vw,140px)}
-.shelf:first-of-type{padding-top:clamp(40px,5vw,72px)}
+/* The opening split: the hero pins with a rounded bottom and the lighter
+   story panel rides up over it. Only this one boundary is banded; every
+   section below sits on the page ground. */
+.opening{position:relative;margin-bottom:clamp(54px,7vw,90px)}
+.hero{position:sticky;top:78px;z-index:0;background:var(--bg);border-radius:0 0 38px 38px}
+.story-panel{position:relative;z-index:1;background:var(--shelf);
+  border-radius:38px 38px 0 0;padding-top:clamp(40px,6vw,76px)}
+
 .lbl{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--low);font-weight:600;margin-bottom:18px}
 .hd{margin-bottom:clamp(32px,5vw,56px)}
 .hd h2{margin-bottom:18px}
@@ -221,6 +228,8 @@ a.sp:hover{color:var(--fg);border-bottom-color:var(--am)}
   .spacer{display:none}
   .hdr-cta{display:none}
   .cta,.pcta{flex-direction:column;align-items:stretch}
+  .hero{position:static;border-radius:0}
+  .story-panel{border-radius:26px 26px 0 0}
   .all{margin-left:0}
   .news-head{gap:16px}
   .out{grid-template-columns:1fr}
@@ -249,6 +258,7 @@ a.sp:hover{color:var(--fg);border-bottom-color:var(--am)}
 
 <main id="top">
 
+<div class="opening">
 <section class="hero"><div class="w">
   <h1>What can this experiment actually establish?</h1>
   <p class="sub">We're building the half that checks.</p>
@@ -260,10 +270,11 @@ a.sp:hover{color:var(--fg);border-bottom-color:var(--am)}
   <div class="heroart"><img data-scene="hero" src="assets/hero-rig.svg" alt="A 96-well microplate whose border wells glow, and the stack of images its edge artifact propagates into." width="1070" height="360" fetchpriority="high"></div>
 </section>
 
-<div class="shelf"><div class="w story">
+<div class="shelf story-panel"><div class="w story">
   <img data-scene="story" src="assets/story-plates.svg" alt="" width="1180" height="270" loading="lazy">
   <p>Nullspace began from a simple worry: that automated science is scaling the production of claims far faster than anyone is checking them. We're building the checking half, starting with the question of what an experiment was ever capable of showing.</p>
 </div></div>
+</div>
 
 <div class="shelf" id="research"><div class="w">
   <div class="hd"><h2>Our research interests</h2></div>

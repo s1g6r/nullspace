@@ -438,3 +438,28 @@ produced, a few ever checked — which is the sentence next to it.
 All five scenes ready; no console errors; zero horizontal overflow at 390 and
 1440; every section background confirmed transparent. SwiftShader, not real
 GPU.
+
+### The opening split — correction
+
+Sagar: there is no split between the first and second sections. He was right,
+and I had swung from one error to the other — first banding every section
+(seams everywhere), then stripping all backgrounds (no boundary at all).
+
+What the reference actually does, measured on its elements:
+- `.hero` — background the same `rgb(9,10,12)` as the body, but
+  `border-radius: 0 0 32px 32px`, `position: sticky; top: 92px; z-index: 0`
+- the second section, its intro panel — background `rgb(16,20,27)`, a visibly
+  *lighter* surface, `border-radius: 32px 32px 0 0`, `position: relative;
+  z-index: 1`
+- both wrapped in one `.opening-stack` with ~87px of margin below
+- every section after that: transparent, on the page ground
+
+So exactly one banded boundary, at the top of the page: the hero pins with a
+rounded bottom and the lighter panel rides up over it. The wrapper matters —
+without it a sticky hero would pin for the whole document instead of for that
+stretch.
+
+Built to match: `.opening` wrapper, hero sticky at 78px with a 38px rounded
+bottom, `.story-panel` lighter at `var(--shelf)` with a 38px rounded top above
+it on z-index 1. Below 600px the hero goes static, since pinning on a short
+viewport costs more than it gives.
