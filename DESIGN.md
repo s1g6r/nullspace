@@ -214,3 +214,62 @@ three seconds. Under prefers-reduced-motion both layers go fully silent — 0
 animations, two identical frames. Zero horizontal overflow at 390 and 1440,
 no console errors. Scanner unchanged at 8 findings, all previously
 dispositioned.
+
+## Live scenes — 27 Dec 2026
+
+Sagar: "his images actually look good and engrossing", and asked for live
+things. Inspected the reference properly this time instead of reading its
+stylesheet. The finding that mattered:
+
+**The reference's illustrations are not SVG.** Each one is a three.js WebGL
+canvas (data-engine="three.js r180") — 838x988 per research card, plus the
+hero and story scenes. The SVG sits behind as a static poster
+(.research-poster) and is swapped out once the scene is ready. Our static SVG
+set was the poster layer with nothing behind it, which is exactly why it read
+as flat next to his.
+
+### What was built
+three.js 0.188 vendored into site/vendor (no CDN dependency). site/scene.js
+builds a real 3D microplate — body, recessed deck, 96 instanced well openings,
+rims, and emissive liquid in the lit wells — and composes five scenes from it:
+plate feeding an image stack (hero), plates receding (story), a beam lifted
+off the deck with its aliased bar (identifiability), a displaced field surface
+(fields), and rotating gate rings (loop). ACES tone mapping, key/rim/warm
+three-point lighting, pointer parallax, idle drift.
+
+Each scene mounts lazily on first intersection, stops rendering when scrolled
+away or the tab is hidden, and is skipped entirely under reduced motion after
+one static frame. The inline SVG poster stays visible until a scene is ready,
+so a machine without WebGL keeps the full page.
+
+### Decisions worth flagging
+- **The ECG squiggle was removed, not resized.** It is the reference's own
+  signature mark (.story-signature) and lifting it was the single clearest
+  ripoff tell on the page.
+- **The first-result section is gone.** Sagar did not want the findings laid
+  out in full. Replaced with "Latest from Nullspace" — dated items at headline
+  level, with the plate-layout finding as its own article — and a closing
+  panel. Both follow the reference's structure: a news block, then a panel
+  that says "early-stage research lab" without listing what the lab lacks.
+  The old status block, which listed no customers / no funding / no
+  partnerships, went with it. That was my addition, and it was a liability
+  list rather than positioning.
+- The interactive plate widget and the two data charts went with that section.
+  The live 3D now carries the interaction instead.
+- A solid deck slab was hiding every well in the first 3D pass. The wells are
+  now built on the top face rather than recessed into a solid body.
+- Cameras auto-fit the plate's bounding box against the canvas aspect, so the
+  same scene frames correctly in a wide hero and a portrait card.
+
+### Scanner disposition (14 findings)
+- 5 cramped-padding, 2 overused-font, 1 dark-glow — as previously dispositioned.
+- 5 shape-assembled-illustration (advisory) — the inline SVGs are assembled
+  from primitives. They are posters behind live 3D now; accepted.
+- 1 flat-type-hierarchy — samples only 11.5-16.6px, the body and label range.
+  Display type runs 40-70px above it; the scanner is not seeing that span.
+
+### Verification
+All five scenes reach scene-ready under WebGL; no console errors; zero
+horizontal overflow at 390 and 1440. Verified with SwiftShader in headless
+Chromium — I have not seen it on real GPU hardware, so judge the final look
+on your Mac.

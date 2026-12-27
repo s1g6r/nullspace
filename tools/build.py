@@ -42,9 +42,18 @@ def inline(m):
     keep["viewBox"] = vb.group(1) if vb else "0 0 100 100"
     keep["preserveAspectRatio"] = "xMidYMid meet"
     keep["fill"] = "none"
+    keep["class"] = ("poster " + attrs.get("class", "")).strip()
+    keep.pop("aria-label", None)
+    keep["aria-hidden"] = "true"
     opened = "<svg xmlns=\"http://www.w3.org/2000/svg\" " + " ".join(
         f'{k}="{v}"' for k, v in keep.items() if v) + ">"
-    return opened + body
+    poster = opened + body
+    scene = attrs.get("data-scene")
+    if not scene:
+        return poster
+    label = attrs.get("alt", "")
+    return (f'<div class="visual" data-scene="{scene}" role="img" aria-label="{label}">'
+            f'{poster}<canvas aria-hidden="true"></canvas></div>')
 
 
 def main():

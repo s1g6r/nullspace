@@ -1,6 +1,7 @@
-raw/
-data/
-.review/
-__pycache__/
 *.pyc
 .DS_Store
+.review/
+__pycache__/
+data/
+node_modules/
+raw/
