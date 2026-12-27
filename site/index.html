@@ -24,7 +24,7 @@
    repeated form. Archivo and Archivo Narrow for language,
    Martian Mono for anything measured.
    STORY: The visitor learns that positional artifact is large,
-   that corrections cannot be transferred between batches, and
+   that corrections cannot be transferred between plates, and
    that the remedy is therefore a design-time check. They read
    the measurements and open the code.
    FIRST VIEWPORT: Two columns. Left, the thesis at display
@@ -273,7 +273,7 @@ a.srclink:focus-visible{outline:2px solid var(--limit); outline-offset:2px}
       </div>
       <div class="hero-foot">
         <div><b>2,526</b>plates and 1,151,809 wells audited across 13 sources</div>
-        <div><b>0.24</b>between-batch correlation of the positional field</div>
+        <div><b>0 of 105</b>plate pairs where transferring the field removed artifact</div>
         <div><b>0.80 SD</b>apparent activity in biologically identical wells</div>
       </div>
     </div>
@@ -328,16 +328,17 @@ a.srclink:focus-visible{outline:2px solid var(--limit); outline-offset:2px}
   <div class="wrap">
     <div class="sec-head">
       <div class="sec-title"><span class="kicker">Transfer test</span>
-      <h2>The artifact does not transfer between batches</h2></div>
+      <h2>The artifact does not transfer between plates</h2></div>
       <div class="prose">
-        <p>The obvious reply is that this is a solved problem — measure the positional field once, then subtract it. We tested that directly, fitting the full field on one batch and applying it to another.</p>
-        <p>Subtracting a reference field reduces the artifact only when the two fields correlate above roughly 0.5. Below that threshold the correction adds more structure than it removes. <strong>The measured between-batch correlation is 0.24.</strong> Every one of the six transfers we ran made the artifact worse, by 14 to 45 per cent. Even granting the correction an optimal shrinkage coefficient — the best any linear transfer could do — it recovers between 1.5 and 6.4 per cent of the artifact.</p>
+        <p>The obvious reply is that this is a solved problem — measure the positional field once, then subtract it. We tested that directly, fitting the full field on one plate and applying it to another, within and across laboratories.</p>
+        <p>Subtracting a reference field reduces the artifact only when the two fields correlate above roughly 0.5. Below that threshold the correction adds more structure than it removes. We measured this across fifteen control-only plates from three independent laboratories, which gives 105 plate pairs.</p>
+        <p><strong>Not one pair reaches the break-even. Not one transfer reduced artifact.</strong> Fields from the same laboratory correlate 0.13 on average; fields from different laboratories correlate 0.02, which is indistinguishable from nothing. Naive subtraction added 31 per cent more artifact within a laboratory and 45 per cent between them. Granting the correction an optimal shrinkage coefficient — the best any linear transfer could do — the mean recovery is 1.4 per cent within a laboratory and zero between them.</p>
         <p>A positional artifact that will not transfer cannot be handled by a better reference dataset or a better correction method. It has to be handled where it is created, in the design of the plate.</p>
       </div>
     </div>
     <figure class="chart-wrap">
-      <svg id="ctrlchart" viewBox="0 0 900 350" role="img" aria-label="A control chart of between-batch field correlation for six transfers. A dashed break-even limit sits at 0.5. All six measured points fall between 0.17 and 0.36, below the limit, in the region where corrections increase artifact."></svg>
-      <figcaption>Between-batch correlation of the positional field, plotted against the break-even limit above which subtracting a reference field reduces artifact. All six transfers fall below the limit. Source: <span class="mono">research/scripts/02_layout_experiment.py</span>.</figcaption>
+      <svg id="ctrlchart" viewBox="0 0 900 340" role="img" aria-label="A control chart of positional-field correlation for 105 plate pairs, split into same-laboratory and different-laboratory groups. A dashed break-even limit sits at 0.5. Every point falls below the limit, in the region where transferring a correction increases artifact."></svg>
+      <figcaption>Positional-field correlation for all 105 plate pairs across three laboratories, against the break-even limit above which subtracting a reference field would reduce artifact. Every pair falls below it. Source: <span class="mono">research/scripts/05_cross_source.py</span>.</figcaption>
     </figure>
   </div>
 </section>
@@ -388,7 +389,7 @@ a.srclink:focus-visible{outline:2px solid var(--limit); outline-offset:2px}
         <span class="tag">Active</span>
         <h3>Identifiability of closed-loop experiments</h3>
         <div class="prose" style="color:var(--ink-soft)">
-          <p>Determining what a design can establish, before and after it runs, and detecting when a loop has begun converging on apparatus instead of biology. The work above is the first result: positional artifact in image-based screening is large, does not transfer between batches, and is therefore a design problem rather than a correction problem.</p>
+          <p>Determining what a design can establish, before and after it runs, and detecting when a loop has begun converging on apparatus instead of biology. The work above is the first result: positional artifact in image-based screening is large, does not transfer between plates or between laboratories, and is therefore a design problem rather than a correction problem.</p>
           <p style="margin-top:14px"><strong>Open question we are working on now:</strong> whether the coverage criterion generalises from plate position to the other nuisance factors a campaign accumulates — reagent lot, operator, instrument, and day of run.</p>
         </div>
       </article>
@@ -571,7 +572,7 @@ a.srclink:focus-visible{outline:2px solid var(--limit); outline-offset:2px}
     var el=document.getElementById('ringchart'); if(!el) return;
     var t=chartType(el);
     var data=[[0,1.21],[1,1.02],[2,0.84],[3,0.70],[4,0.60],[5,0.53],[6,0.48],[7,0.45]];
-    var W=900,H=310,L=t.compact?84:66,R=24,T=t.compact?58:38,B=t.compact?82:48;
+    var W=900,H=310,L=t.compact?84:66,R=24,T=t.compact?70:38,B=t.compact?82:48;
     var x=function(v){ return L+(v/7)*(W-L-R); };
     var y=function(v){ return T+(1-(v-0.3)/(1.3-0.3))*(H-T-B); };
     var p=[], i, ticks = t.compact ? [0.5,0.9,1.3] : [0.4,0.7,1.0,1.3];
@@ -592,40 +593,43 @@ a.srclink:focus-visible{outline:2px solid var(--limit); outline-offset:2px}
     el.innerHTML=p.join('');
   }
 
+  var RSAME = [0.002, 0.002, 0.055, 0.055, 0.057, 0.06, 0.068, 0.073, 0.075, 0.085, 0.091, 0.092, 0.094, 0.095, 0.104, 0.105, 0.109, 0.116, 0.124, 0.132, 0.143, 0.147, 0.153, 0.156, 0.174, 0.175, 0.183, 0.186, 0.192, 0.192, 0.193, 0.195, 0.203, 0.207, 0.211, 0.245, 0.254];
+  var RDIFF = [-0.003, -0.0, -0.0, 0.0, 0.0, 0.001, 0.001, 0.003, 0.003, 0.003, 0.003, 0.004, 0.004, 0.004, 0.004, 0.005, 0.006, 0.007, 0.009, 0.011, 0.011, 0.013, 0.013, 0.013, 0.014, 0.014, 0.014, 0.014, 0.015, 0.015, 0.016, 0.017, 0.018, 0.018, 0.021, 0.021, 0.021, 0.021, 0.022, 0.023, 0.024, 0.027, 0.028, 0.028, 0.029, 0.029, 0.029, 0.03, 0.03, 0.031, 0.032, 0.032, 0.033, 0.033, 0.033, 0.034, 0.034, 0.038, 0.04, 0.042, 0.045, 0.052, 0.053, 0.059, 0.067, 0.073, 0.073, 0.081];
+
   function drawCtrl(){
     var el=document.getElementById('ctrlchart'); if(!el) return;
     var t=chartType(el);
-    var pts=[{l:'CP59\u2192CP60',s:'1',v:0.351},{l:'CP59\u2192CP_25',s:'2',v:0.169},{l:'CP60\u2192CP59',s:'3',v:0.351},
-             {l:'CP60\u2192CP_25',s:'4',v:0.211},{l:'CP_25\u2192CP59',s:'5',v:0.169},{l:'CP_25\u2192CP60',s:'6',v:0.211}];
-    var W=900,H=350,L=t.compact?92:74,R=t.compact?30:150,T=t.compact?70:40,B=t.compact?62:64;
-    var x=function(i){ return L+((i+0.5)/pts.length)*(W-L-R); };
-    var y=function(v){ return T+(1-v/0.7)*(H-T-B); };
-    var p=[], ticks = t.compact ? [0,0.2,0.4,0.6] : [0,0.1,0.2,0.3,0.4,0.5,0.6,0.7];
+    var W=900,H=340,L=t.compact?84:96,R=t.compact?28:172,T=t.compact?60:40,B=t.compact?74:76;
+    var y=function(v){ return T+(1-v/0.62)*(H-T-B); };
+    var groups=[{k:'same laboratory',n:'same lab',d:RSAME},{k:'different laboratory',n:'different lab',d:RDIFF}];
+    var cx=function(i){ return L+((i+0.5)/groups.length)*(W-L-R); };
+    var p=[], ticks=t.compact?[0,0.2,0.4,0.6]:[0,0.1,0.2,0.3,0.4,0.5,0.6];
     p.push('<rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(y(0.5)-T).toFixed(1)+'" fill="rgba(63,107,51,.08)"/>');
     p.push('<rect x="'+L+'" y="'+y(0.5).toFixed(1)+'" width="'+(W-L-R)+'" height="'+(H-B-y(0.5)).toFixed(1)+'" fill="rgba(181,48,42,.07)"/>');
     ticks.forEach(function(v){
       p.push('<line class="axis-line" x1="'+L+'" y1="'+y(v).toFixed(1)+'" x2="'+(W-R)+'" y2="'+y(v).toFixed(1)+'"/>');
       p.push('<text x="'+(L-10)+'" y="'+(y(v)+t.body*0.34).toFixed(1)+'" text-anchor="end" font-size="'+t.body+'">'+v.toFixed(1)+'</text>');
     });
+    groups.forEach(function(g,gi){
+      var half=(W-L-R)/groups.length*0.30, step=half*2/Math.max(1,g.d.length-1);
+      g.d.forEach(function(v,i){
+        p.push('<circle cx="'+(cx(gi)-half+step*i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="'+(t.compact?5:4.6)+'" fill="#1a1f19" fill-opacity=".62"/>');
+      });
+      var mean=g.d.reduce(function(a,b){return a+b;},0)/g.d.length;
+      p.push('<line x1="'+(cx(gi)-half-10).toFixed(1)+'" y1="'+y(mean).toFixed(1)+'" x2="'+(cx(gi)+half+10).toFixed(1)+'" y2="'+y(mean).toFixed(1)+'" stroke="#1a1f19" stroke-width="2.6"/>');
+      p.push('<text x="'+cx(gi).toFixed(1)+'" y="'+(H-B+t.body*1.5)+'" text-anchor="middle" font-size="'+t.body+'">'+(t.compact?g.n:g.k)+'</text>');
+      p.push('<text x="'+cx(gi).toFixed(1)+'" y="'+(H-B+t.body*2.9)+'" text-anchor="middle" font-size="'+t.small+'">n = '+g.d.length+'  \u00b7  mean '+mean.toFixed(3)+'</text>');
+    });
     p.push('<line class="limit-line" x1="'+L+'" y1="'+y(0.5).toFixed(1)+'" x2="'+(W-R)+'" y2="'+y(0.5).toFixed(1)+'"/>');
     if(t.compact){
       p.push('<text x="'+(W-R)+'" y="'+(y(0.5)-10).toFixed(1)+'" text-anchor="end" font-size="'+t.body+'" fill="#b5302a">break-even 0.50</text>');
-      p.push('<text x="'+L+'" y="26" font-size="'+t.small+'" fill="#5c6654">below it, correction adds artifact</text>');
+      p.push('<text x="'+L+'" y="26" font-size="'+t.small+'" fill="#5c6654">field correlation between plates</text>');
     } else {
       p.push('<text x="'+(W-R+12)+'" y="'+(y(0.5)-6).toFixed(1)+'" font-size="'+t.body+'" fill="#b5302a">BREAK-EVEN 0.50</text>');
-      p.push('<text x="'+(W-R+12)+'" y="'+(y(0.5)+16).toFixed(1)+'" font-size="'+t.small+'" fill="#b5302a">below: correction</text>');
-      p.push('<text x="'+(W-R+12)+'" y="'+(y(0.5)+32).toFixed(1)+'" font-size="'+t.small+'" fill="#b5302a">adds artifact</text>');
-    }
-    var dd=pts.map(function(d,k){ return (k?'L':'M')+x(k).toFixed(1)+' '+y(d.v).toFixed(1); }).join(' ');
-    p.push('<path class="trace" d="'+dd+'" stroke-width="1.5" opacity=".5" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:'+(reduce?0:1)+';'+(reduce?'':'animation:plot 1.4s var(--ease) .2s forwards')+'"/>');
-    pts.forEach(function(d,k){
-      p.push('<circle cx="'+x(k).toFixed(1)+'" cy="'+y(d.v).toFixed(1)+'" r="'+(t.compact?9:6)+'" fill="#b5302a"/>');
-      if(!t.compact) p.push('<text x="'+x(k).toFixed(1)+'" y="'+(y(d.v)-14).toFixed(1)+'" text-anchor="middle" font-size="'+t.body+'" fill="#1a1f19">'+d.v.toFixed(3)+'</text>');
-      p.push('<text x="'+x(k).toFixed(1)+'" y="'+(H-B+t.body*1.35)+'" text-anchor="middle" font-size="'+(t.compact?t.body:t.small)+'">'+(t.compact?d.s:d.l)+'</text>');
-    });
-    if(!t.compact){
-      p.push('<text x="'+L+'" y="'+(H-6)+'" font-size="'+t.small+'">between-batch field correlation (r)</text>');
-      p.push('<text x="'+L+'" y="20" font-size="'+t.small+'">between-batch field correlation (r)</text>');
+      p.push('<text x="'+(W-R+12)+'" y="'+(y(0.5)-44).toFixed(1)+'" font-size="'+t.small+'" fill="#b5302a">above: transfer</text>');
+      p.push('<text x="'+(W-R+12)+'" y="'+(y(0.5)-29).toFixed(1)+'" font-size="'+t.small+'" fill="#b5302a">would help</text>');
+      p.push('<text x="'+(W-R+12)+'" y="'+(y(0.5)+22).toFixed(1)+'" font-size="'+t.small+'">none reach it</text>');
+      p.push('<text x="'+L+'" y="20" font-size="'+t.small+'">positional-field correlation between plates</text>');
     }
     el.innerHTML=p.join('');
   }

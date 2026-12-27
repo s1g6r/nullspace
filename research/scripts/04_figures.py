@@ -140,3 +140,34 @@ print("between-batch mean r :", round(float(np.mean(between)), 3), f"(n={len(bet
 print("full-field between   :", round(float(np.mean(fieldcorr)), 3), f"(n={len(fieldcorr)})")
 print("plates <0.5 coverage :", f"{100*frac:.1f}%")
 for f in sorted(glob.glob(f"{OUT}/*.png")): print("wrote", f)
+
+# ---- Fig 5: transfer across 105 plate pairs, three sources ----------------
+cs = pd.read_csv("research/results/cross_source_transfer.csv")
+fig, (axA, axB) = plt.subplots(1, 2, figsize=(7.6, 3.4), gridspec_kw={"width_ratios": [1, 1.12]})
+rng2 = np.random.default_rng(5)
+order = ["same source", "different source"]
+for i, lv in enumerate(order):
+    v = cs.loc[cs.level == lv, "r"].to_numpy()
+    axA.scatter(i + rng2.uniform(-.13, .13, len(v)), v, s=22, color=INK, alpha=.6,
+                edgecolor=SURF, linewidth=.6, zorder=3)
+    axA.plot([i - .24, i + .24], [v.mean()] * 2, color=INK, lw=2.4, zorder=4)
+    axA.text(i, -.055, f"{lv}\nn={len(v)}", ha="center", va="top", fontsize=8.4, color=FAINT)
+axA.axhline(.5, color=LIMIT, ls=(0, (5, 4)), lw=1.4)
+axA.text(1.46, .52, "break-even 0.50", color=LIMIT, fontsize=8.2, ha="right")
+axA.set_xlim(-.55, 1.55); axA.set_ylim(-.05, .62); axA.set_xticks([])
+axA.set_ylabel("field correlation between plates")
+axA.grid(axis="y"); axA.set_axisbelow(True)
+axA.set_title("No pair reaches break-even", loc="left", fontsize=9.6, fontweight="bold", pad=8)
+
+v = cs.pct_removed_naive.to_numpy()
+axB.hist(v, bins=22, color=INK, edgecolor=SURF, linewidth=1.0)
+axB.axvline(0, color=LIMIT, lw=1.6)
+axB.text(2, axB.get_ylim()[1] * .93, "0 of 105 pairs\nfall on this side", color=LIMIT,
+         fontsize=8.6, ha="left", va="top", fontweight="bold")
+axB.set_xlabel("artifact removed by transferring the field (%)")
+axB.set_ylabel("plate pairs")
+axB.grid(axis="y"); axB.set_axisbelow(True)
+axB.set_title("Every transfer made it worse", loc="left", fontsize=9.6, fontweight="bold", pad=8)
+fig.tight_layout(); fig.savefig(f"{OUT}/fig5_cross_source.png"); plt.close(fig)
+print("cross-source pairs:", len(cs), "| helping:", int((cs.pct_removed_naive > 0).sum()))
+print("wrote", f"{OUT}/fig5_cross_source.png")

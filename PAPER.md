@@ -9,10 +9,12 @@
 Image-based screens report activity relative to vehicle-control wells. We show,
 on public JUMP Cell Painting data, that plate position produces about 0.8 robust
 standard deviations of apparent phenotypic activity in wells that are
-biologically identical, that this positional field reproduces poorly across
-batches (full-field correlation 0.24), and that subtracting a reference field
-measured in another batch therefore *increases* artifact rather than removing
-it, by 14-45%. Because the field cannot be transported, correction must be
+biologically identical, that this positional field barely reproduces at all between
+plates (mean correlation 0.13 within a source, 0.02 between sources), and that
+subtracting a reference field measured elsewhere therefore *increases* artifact
+rather than removing it. Across 105 plate pairs drawn from three independent
+laboratories, not one transfer reduced artifact and not one pair reached the
+correlation at which transfer could begin to help. Because the field cannot be transported, correction must be
 estimated within the plate, which makes it a property of where the control wells
 sit. We define **positional coverage** — the share of a plate's positional range
 occupied by its controls — and show that it determines whether a within-plate
@@ -61,15 +63,35 @@ here). Measured values:
 
 | comparison | mean r | n |
 |---|---|---|
-| ring coefficients, same batch | 0.706 | 7 |
-| ring coefficients, different batch | 0.479 | 21 |
-| **full 2-D field, different batch** | **0.244** | 3 |
+| ring coefficients, same batch | 0.706 | 7 pairs |
+| ring coefficients, different batch | 0.479 | 21 pairs |
+| batch-averaged 2-D field, different batch | 0.244 | 3 pairs |
+| plate-to-plate 2-D field, same source | 0.130 | 37 pairs |
+| **plate-to-plate 2-D field, different source** | **0.023** | 68 pairs |
 
-The radial component partly reproduces; the full field largely does not
-(Figure 2). All six cross-batch transfers increased artifact, by 14-45%, and the
-observed norm ratios matched the values predicted from r to within 0.03. Even
-granting an optimal shrinkage coefficient — the best any linear transfer can
-achieve — only 1.5-6.4% of the artifact is removable.
+The radial component partly reproduces; the full two-dimensional field barely
+does, and between laboratories it is indistinguishable from nothing (Figures 2
+and 5). Averaging plates within a batch raises the apparent correlation — 0.24
+against 0.13 for single plates — because averaging suppresses well-level noise,
+not because the field is more shared than it looks.
+
+Extending the measurement to fifteen control-only plates across three
+independent sources gives 105 plate pairs:
+
+- **0 of 105 pairs reach the 0.5 break-even.**
+- **0 of 105 naive transfers reduce artifact.** The mean change is +31% more
+  artifact within a source and +45% between sources.
+- Granting an optimal shrinkage coefficient, the best any linear transfer can
+  achieve, the mean recovery is 1.4% within a source and −0.02% between them.
+  The single best pair recovers 5.6%.
+
+Observed norm ratios matched the values predicted from r to within 0.03, so the
+mechanism is the geometry and not an artifact of the estimator.
+
+The artifact itself is present at every source at similar magnitude — median
+apparent activity 0.96 to 1.11 robust SD, with 17-30% of features exceeding 10%
+of variance explained by ring alone — so this is a universal phenomenon with a
+site-specific and largely plate-specific shape.
 
 **Consequence.** Correction must be estimated inside the plate, from its own
 controls.
@@ -126,9 +148,11 @@ control wells, which is the replication-does-not-fix-bias result made concrete.
 
 Stated plainly, because the argument of this paper is about not overclaiming.
 
-- The artifact field is measured on eight plates from three batches at one
-  source. The transfer result rests on three batch-level fields and three
-  distinct cross-batch pairs. These are small n.
+- The artifact field is measured on fifteen control-only plates from three
+  sources. The transfer result rests on 105 plate pairs, which is a reasonable
+  n, but on three laboratories, which is not many laboratories.
+- All three sources are JUMP participants following a shared Cell Painting
+  protocol. Sites outside that consortium may differ.
 - Control-only plates may not carry exactly the field of a compound plate.
   Compound plates cannot answer this, because their controls never occupy the
   interior — which is itself the paper's point.
@@ -147,6 +171,7 @@ Stated plainly, because the argument of this paper is about not overclaiming.
 python3 research/scripts/01_build_fields.py        # measure the field
 python3 research/scripts/02_layout_experiment.py   # layouts, correction, transfer
 python3 research/scripts/03_audit_jump_layouts.py  # coverage across all of JUMP
+python3 research/scripts/05_cross_source.py        # transfer across laboratories
 python3 research/scripts/04_figures.py             # figures
 ```
 
