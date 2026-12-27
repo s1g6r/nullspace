@@ -90,3 +90,61 @@ compact label widened the page.
 `REPO` and `CONTACT` at the top of the inline script are empty. While empty the
 script paths render as plain text and no link ships. Setting them wires up the
 code links, a Code nav item, the footer link and the correspondence line.
+
+## Redesign — 27 Dec 2026
+
+### Brief
+Sagar's note on the previous build: the control-placement instrument was the
+wrong hero ("no one cares about control placement"), the page read as lower
+quality than Somn Labs, and it should be visual and colour-led. He is on the
+Somn team and asked for that site to be adapted, not copied.
+
+### What actually changed
+The first build never looked at the reference. On this pass the reference was
+opened, screenshotted and measured. What makes it good is not its palette — it
+is that every section is carried by a large authored illustration (517x618 per
+research card, 1000x240 for the story piece). The previous build had 320x190
+flat diagrams. That gap, not colour choice, was the quality problem.
+
+### Direction
+Structure adapted from the reference: sticky masthead with an outline pill,
+huge centred display hero over a wide illustration, 32px rounded shelves
+stacking down the page, large research cards with illustration plus white pill
+CTA, honest status block.
+
+Made Nullspace's own by:
+- Type: Plus Jakarta Sans + Inter + JetBrains Mono (reference uses Manrope +
+  Geist). Nothing lifted.
+- Colour: a two-tone semantic system instead of the reference's single blue.
+  Amber (#f5a524) is apparatus and out-of-spec; jade (#2dd4a7) is recoverable
+  signal and in-spec. Both appear inside the illustrations, so the colour
+  carries the thesis rather than decorating it. Primary CTA is amber, not blue.
+- Subject: five illustrations authored from scratch by tools/gen_art.py —
+  a measurement separating into recoverable signal and null space; a two-sided
+  arbor; a contrast lifted out of a nuisance plane; a measurement field; a
+  gate on a closed loop.
+
+### Decisions worth flagging
+- The plate widget was kept but demoted out of the hero into the findings
+  section, where it is evidence rather than the opening statement.
+- Illustrations are generated, not hand-written, so density (hundreds of
+  elements) is achievable and the set stays regenerable. Source committed.
+- story-arbors.svg was cut from 214KB to 74KB by reducing recursion depth; at
+  depth 6 the branch count was indefensible for the visual gain.
+
+### Scanner disposition (detect.mjs, 8 findings)
+- 5 cramped-padding — false positive, same clamp() misread as the previous
+  pass. Measured in the browser: sections 100px, cards 44-62px.
+- 2 overused-font — intentional. A display face plus a text face is the
+  standard pairing and what the reference does.
+- 1 dark-glow — intentional. An amber shadow on the primary CTA's hover only,
+  used once, as a lift affordance.
+
+### Verification
+Rendered at 1440 and 390. Zero horizontal overflow at both, no console errors,
+all five illustrations load, both charts draw, fonts resolve. Live at
+https://s1g6r.github.io/nullspace/ and checked in a real browser: the plate
+still flips coverage 0.25 -> 1.00 and activity 0.938 -> 0.820 on
+ring-stratified, verdict amber -> jade.
+
+No independent reviewer was used on this pass.
