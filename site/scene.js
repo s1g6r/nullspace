@@ -239,57 +239,71 @@ const BUILD = {
     } };
   },
 
-  /* 2. Claims branching faster than anyone checks them. */
+  /* 2. A rack of samples: many produced, a few ever checked. */
   story(root) {
-    const segs = [], tips = [];
-    let seed = 7;
+    const rig = new THREE.Group(); root.add(rig);
+    const COLS = 24, ROWS = 5, SP = 0.6;
+    const W = (COLS - 1) * SP, D = (ROWS - 1) * SP;
+
+    put(rig, slab(W + 1.5, D + 1.4, 0.52, 0.2), HOUSING, 0, -0.26, 0);
+    feet(rig, W / 2 - 0.3, D / 2 - 0.2, -0.54);
+    put(rig, slab(W + 0.9, D + 0.85, 0.09, 0.12), mat('#131b28', 0.35, 0.6), 0, 0.03, 0);
+
+    const N = COLS * ROWS;
+    const tube = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.17, 0.17, 1.1, 16, 1, true),
+      new THREE.MeshStandardMaterial({ color: '#9fb0c9', metalness: 0.22, roughness: 0.18,
+        transparent: true, opacity: 0.42, side: THREE.DoubleSide }), N);
+    const collar = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.195, 0.195, 0.1, 16), STEEL, N);
+    const fill = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.14, 0.5, 14),
+      new THREE.MeshBasicMaterial({ toneMapped: false }), N);
+    fill.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3);
+    rig.add(tube, collar, fill);
+
+    const d = new THREE.Object3D();
+    const checked = [], cA = new THREE.Color('#8a5a12'), cJ = new THREE.Color(JD_HOT);
+    const cols = fill.instanceColor.array;
+    let seed = 19;
     const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-    (function grow(p, dir, len, depth) {
-      if (depth === 0) { tips.push({ p, ok: rnd() < 0.17 }); return; }
-      for (let k = 0; k < (depth > 3 ? 2 : 3); k++) {
-        const d = dir.clone()
-          .applyAxisAngle(new THREE.Vector3(0, 0, 1), (k - 1) * 0.44 + (rnd() - 0.5) * 0.22)
-          .applyAxisAngle(new THREE.Vector3(0, 1, 0), (rnd() - 0.5) * 1.0)
-          .normalize();
-        const q = p.clone().addScaledVector(d, len);
-        segs.push({ a: p, b: q, r: 0.011 + depth * 0.0135 });
-        grow(q, d, len * 0.74, depth - 1);
+    for (let i = 0; i < N; i++) {
+      const c = i % COLS, r = (i / COLS) | 0;
+      const x = -W / 2 + c * SP, z = -D / 2 + r * SP;
+      d.rotation.set(0, 0, 0); d.scale.setScalar(1);
+      d.position.set(x, 0.62, z); d.updateMatrix(); tube.setMatrixAt(i, d.matrix);
+      d.position.set(x, 1.14, z); d.updateMatrix(); collar.setMatrixAt(i, d.matrix);
+      d.position.set(x, 0.36, z); d.updateMatrix(); fill.setMatrixAt(i, d.matrix);
+      const ok = rnd() < 0.075;
+      if (ok) checked.push({ i, x, z });
+      const col = ok ? cJ : cA;
+      cols[i * 3] = col.r; cols[i * 3 + 1] = col.g; cols[i * 3 + 2] = col.b;
+    }
+    [tube, collar, fill].forEach(m => { m.instanceMatrix.needsUpdate = true; });
+    fill.instanceColor.needsUpdate = true;
+
+    checked.forEach(c => {
+      const g = softSprite(JD, 1.5, 0.5);
+      g.position.set(c.x, 0.75, c.z); rig.add(g);
+    });
+    const wash = softSprite(AM, W * 0.8, 0.2); wash.rotation.x = -Math.PI / 2;
+    wash.position.y = 0.16; rig.add(wash);
+
+    return { camera: [3.0, 6.4, 11.5], target: [0, 0.5, 0], fill: 0.94, tick(t) {
+      // a reader passes along the rack, lifting each tube it reaches
+      const head = ((t * 0.09) % 1) * (W + 2) - (W / 2 + 1);
+      for (let i = 0; i < N; i++) {
+        const c = i % COLS, r = (i / COLS) | 0;
+        const x = -W / 2 + c * SP, z = -D / 2 + r * SP;
+        const near = Math.max(0, 1 - Math.abs(x - head) / 1.3);
+        const isOk = cols[i * 3 + 1] > 0.5;
+        const k = isOk ? 1 : 0.34 + near * 0.5;
+        const base = isOk ? cJ : cA;
+        cols[i * 3] = base.r * k; cols[i * 3 + 1] = base.g * k; cols[i * 3 + 2] = base.b * k;
+        d.rotation.set(0, 0, 0);
+        d.scale.set(1, 1 + (isOk ? Math.sin(t * 1.6 + i) * 0.04 : 0), 1);
+        d.position.set(x, 0.36 + near * 0.03, z); d.updateMatrix(); fill.setMatrixAt(i, d.matrix);
       }
-    })(new THREE.Vector3(-8.4, 0, 0), new THREE.Vector3(1, 0, 0), 2.8, 6);
-
-    // one instanced cylinder, scaled and aimed per branch: real lit tubes, cheap
-    const unit = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true);
-    const limbs = new THREE.InstancedMesh(unit, mat('#c98a28', 0.25, 0.5), segs.length);
-    const d = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
-    segs.forEach((s, i) => {
-      const v = s.b.clone().sub(s.a), len = v.length();
-      d.position.copy(s.a).addScaledVector(v, 0.5);
-      d.quaternion.setFromUnitVectors(up, v.clone().normalize());
-      d.scale.set(s.r, len, s.r);
-      d.updateMatrix(); limbs.setMatrixAt(i, d.matrix);
-    });
-    limbs.instanceMatrix.needsUpdate = true;
-    const grp = new THREE.Group(); grp.add(limbs); root.add(grp);
-
-    const tipGeo = new THREE.SphereGeometry(0.052, 10, 8);
-    const un = tips.filter(x => !x.ok), ok = tips.filter(x => x.ok);
-    const unM = new THREE.InstancedMesh(tipGeo, emissive(AM, 0.55), Math.max(1, un.length));
-    const okM = new THREE.InstancedMesh(tipGeo, glowMat(JD_HOT), Math.max(1, ok.length));
-    un.forEach((x, i) => { d.position.copy(x.p); d.scale.setScalar(1); d.quaternion.identity();
-      d.updateMatrix(); unM.setMatrixAt(i, d.matrix); });
-    ok.forEach((x, i) => { d.position.copy(x.p); d.scale.setScalar(1.4); d.quaternion.identity();
-      d.updateMatrix(); okM.setMatrixAt(i, d.matrix); });
-    unM.instanceMatrix.needsUpdate = okM.instanceMatrix.needsUpdate = true;
-    grp.add(unM, okM);
-    ok.slice(0, 7).forEach(x => {
-      const s = softSprite(JD, 0.85, 0.45); s.position.copy(x.p); grp.add(s);
-    });
-    root.add(softSprite(AM, 24, 0.14));
-
-    return { camera: [0, 3.0, 20], target: [0, 0, 0], fill: 0.95, tick(t) {
-      grp.rotation.y = Math.sin(t * 0.15) * 0.12;
-      okM.material.color.setStyle(JD_HOT);
-      okM.scale.setScalar(1 + Math.sin(t * 1.7) * 0.06);
+      fill.instanceColor.needsUpdate = true;
+      fill.instanceMatrix.needsUpdate = true;
     } };
   },
 

@@ -70,13 +70,13 @@ header nav a:hover{color:var(--fg)}
 .heroart .visual,.heroart svg,.heroart img{display:block;width:100%;height:auto}
 
 /* shelves */
-.shelf{background:var(--shelf);border-radius:36px 36px 0 0;padding:clamp(58px,8.5vw,112px) 0}
-.shelf.flat{border-radius:0}
+.shelf{background:transparent;padding:0 0 clamp(84px,10vw,140px)}
+.shelf:first-of-type{padding-top:clamp(40px,5vw,72px)}
 .lbl{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--low);font-weight:600;margin-bottom:18px}
 .hd{margin-bottom:clamp(32px,5vw,56px)}
 .hd h2{margin-bottom:18px}
 
-.story{text-align:center}
+.story{text-align:center;padding:clamp(20px,4vw,48px) 0}
 .story .visual,.story svg,.story img{display:block;width:100%;max-width:1000px;height:auto;margin:0 auto}
 .story p{font-family:var(--disp);font-size:clamp(1.22rem,2.35vw,1.72rem);line-height:1.42;
   letter-spacing:-.024em;font-weight:300;color:var(--fg);max-width:30ch;margin:clamp(18px,3vw,34px) auto 0}
@@ -193,7 +193,7 @@ figcaption{margin-top:14px;font-size:.79rem;color:var(--low);line-height:1.55}
 .panel p{color:var(--mid);max-width:56ch;margin:22px auto 0;font-size:1.04rem}
 .pcta{margin-top:34px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 
-footer{border-top:1px solid var(--hair);padding:52px 0 70px;background:var(--shelf)}
+footer{border-top:1px solid var(--hair);padding:52px 0 70px;background:transparent;margin-top:clamp(30px,5vw,60px)}
 .ft{display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start}
 footer p{font-size:.85rem;color:var(--low);max-width:44ch;margin-top:14px;line-height:1.6}
 .ft .ln{margin-left:auto;display:flex;gap:24px;flex-wrap:wrap}
@@ -224,7 +224,6 @@ a.sp:hover{color:var(--fg);border-bottom-color:var(--am)}
   .all{margin-left:0}
   .news-head{gap:16px}
   .out{grid-template-columns:1fr}
-  .shelf{border-radius:26px 26px 0 0}
   .rig-h{flex-direction:column;align-items:flex-start;gap:5px}
   .rig-h .z{margin-left:0}
 }
@@ -245,7 +244,7 @@ a.sp:hover{color:var(--fg);border-bottom-color:var(--am)}
     <a href="#research">Research</a><a href="#latest">Latest</a>
   </nav>
   <span class="spacer"></span>
-  <a class="b b-out b-sm hdr-cta" id="hdr" href="#research">Explore the lab</a>
+  <a class="b b-out b-sm hdr-cta" id="hdr" href="#latest">Explore the lab</a>
 </div></header>
 
 <main id="top">
@@ -266,7 +265,7 @@ a.sp:hover{color:var(--fg);border-bottom-color:var(--am)}
   <p>Nullspace began from a simple worry: that automated science is scaling the production of claims far faster than anyone is checking them. We're building the checking half, starting with the question of what an experiment was ever capable of showing.</p>
 </div></div>
 
-<div class="shelf flat" id="research"><div class="w">
+<div class="shelf" id="research"><div class="w">
   <div class="hd"><h2>Our research interests</h2></div>
 
   <div class="cards">
@@ -334,7 +333,7 @@ a.sp:hover{color:var(--fg);border-bottom-color:var(--am)}
   </div>
 </div></div>
 
-<div class="shelf flat"><div class="w">
+<div class="shelf"><div class="w">
   <section class="panel">
     <h2>Building the verification half of automated science</h2>
     <p>We're an early-stage research lab working across experimental design, measurement models and the reliability of closed-loop discovery. Every figure we publish is measured from public data and reproducible from the code.</p>
@@ -372,8 +371,6 @@ var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').
   var n=document.getElementById(e[0]); if(n){n.href=REPO+e[1];n.rel='noopener';}
 });
 Array.prototype.forEach.call(document.querySelectorAll('.card .repo'),function(n){n.href=REPO;n.rel='noopener';});
-var nv=document.querySelector('header nav');
-if(nv){var c=document.createElement('a');c.href=REPO;c.rel='noopener';c.textContent='Code';nv.appendChild(c);}
 var fl=document.querySelector('.ft .ln');
 if(fl){var c2=document.createElement('a');c2.href=REPO;c2.rel='noopener';c2.textContent='Code';fl.appendChild(c2);}
 

@@ -399,3 +399,42 @@ All five reach ready; no console errors; zero horizontal overflow at 390 and
 1 → 0.946 with dim 0 → 0.29. Reduced motion silences the entrances and the
 stack, and scenes render one static frame. Checked under SwiftShader, not
 real GPU hardware.
+
+## Sectioning, nav and the story object — 27 Dec 2026
+
+Three notes from Sagar: a Code link nobody needs, the second section's visual
+is bad, and the page looks "chopped" compared with the reference.
+
+### What the reference actually does with sections
+Measured every top-level child of its `<main>`: **every section has a
+transparent background.** There is one continuous body ground, `rgb(9,10,12)`,
+and sections are divided only by generous padding-bottom (110–140px). The
+rounded shelves I had copied are its individual *cards* — the lab panel, the
+stacked research cards, the hero's own `border-radius: 0 0 32px 32px` — not
+full-width bands.
+
+I had been alternating two background colours across full-bleed sections,
+which produced a visible seam at every boundary. That is the "chopped" look.
+
+Removed the banding: one ground, air between sections, rounded cards floating
+on it. The scanner independently agreed — `cramped-padding` went from 5
+findings to 1, and the total from 13 to 9, because the bands were the padding
+problem rather than a false positive.
+
+### Nav
+The reference's nav is Research / News / About. Ours was carrying a Code item
+pointing at the repository, which is a thing we care about and visitors do
+not. Removed from the masthead; it stays in the footer, where a link to the
+source belongs.
+
+### The story object
+The branching tree went. It was lopsided, read as abstract, and did not say
+what the paragraph beside it says. Replaced with a rack of sample tubes:
+glass bodies, steel collars, amber contents, and a scattered few lit jade,
+with a reader passing along the rack lifting each tube it reaches. Many
+produced, a few ever checked — which is the sentence next to it.
+
+### Verification
+All five scenes ready; no console errors; zero horizontal overflow at 390 and
+1440; every section background confirmed transparent. SwiftShader, not real
+GPU.
