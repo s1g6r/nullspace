@@ -346,3 +346,56 @@ All five scenes reach ready; no console errors; zero horizontal overflow at
 390 and 1440. Under reduced motion the WAAPI entrances go silent and scenes
 render one static frame instead of animating. Scanner at 13, all previously
 dispositioned categories. Checked under SwiftShader, not real GPU.
+
+## Instruments and the sticky stack — 27 Dec 2026
+
+Two notes from Sagar, both right:
+
+**"Pure math, it's just a triangle."** The abstract pass read as diagrams, not
+objects. People read objects faster and trust them more.
+
+**"The scroll animation through the interests section."** I had not looked at
+what that actually is.
+
+### What the reference actually does, read from its source
+- Research cards are `position: sticky` with staggered pin offsets (104, 122,
+  140px) and a `--card-scale` custom property. They **stack**: each card pins
+  under the masthead, shrinks slightly, and the next rides up over it. The
+  hero does the same with `--opening-pin` / `--opening-scale`.
+- Scene construction, from research-scenes.js: **no raw boxes.** Every solid is
+  an `ExtrudeGeometry` of a rounded profile with a bevel, so each edge catches
+  a highlight. Materials are named and differentiated — `silver` at metalness
+  .86, `rubber` at .08/.72, `ceramic`, `dark`, an emissive accent — rather than
+  one grey. Connections are `TubeGeometry` along a `CatmullRomCurve3` with
+  spheres travelling the curve. Screens are live `CanvasTexture`s redrawn each
+  frame with their own synthetic readout.
+
+That construction vocabulary is the whole difference between "primitives" and
+"an object", and I had been using primitives.
+
+### Built
+A sticky card stack driven by a rAF-throttled scroll handler: scale to 0.945
+and a 0.30 dim overlay as the next card covers each one. Disabled under 940px
+and under reduced motion; without the script the cards simply stack normally.
+
+Five instruments, each with housing, feet, bevelled edges, differentiated
+materials, cable runs with travelling dots, and a live panel:
+1. **Hero** — an imaging bench: column, cantilevered optic with a light cone,
+   an illuminated specimen slide carrying the edge artifact, a cable to a
+   panel drawing a positional heat field with a scan line.
+2. **Story** — the claim tree, limbs as instanced lit cylinders rather than
+   flat lines, tips mostly amber and a scattered few jade.
+3. **Identifiability** — a bench with an etched deck grid, a machined post for
+   the measurement, the amber aliased bar lying in the subspace, the jade
+   residual rising, and a panel showing the two as live bars.
+4. **Fields** — a sensor array of ceramic pads under a rippling field sheet,
+   jade probes dropping through it, panel beside.
+5. **Loop** — carrier pucks riding a steel rail through a gate arch with a lit
+   aperture; rejected carriers peel outward and fade, tally on the gate panel.
+
+### Verification
+All five reach ready; no console errors; zero horizontal overflow at 390 and
+1440. Stack measured while scrolling: cards pin at 96/112/128px and scale
+1 → 0.946 with dim 0 → 0.29. Reduced motion silences the entrances and the
+stack, and scenes render one static frame. Checked under SwiftShader, not
+real GPU hardware.

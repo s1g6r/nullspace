@@ -84,10 +84,15 @@ header nav a:hover{color:var(--fg)}
   letter-spacing:-.024em;font-weight:300;color:var(--fg);max-width:30ch;margin:clamp(18px,3vw,34px) auto 0}
 
 /* research cards */
-.card{border-radius:28px;border:1px solid var(--hair);overflow:hidden;
+.cards{--pin:96px}
+.card{position:sticky;top:calc(var(--pin) + var(--i,0)*16px);
+  transform:scale(var(--s,1));transform-origin:50% 0;will-change:transform;
+  border-radius:28px;border:1px solid var(--hair);overflow:hidden;
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);align-items:center;
   gap:clamp(20px,3vw,40px);padding:clamp(34px,4.6vw,62px);min-height:600px}
-.card+.card{margin-top:18px}
+.card+.card{margin-top:26px}
+.card::after{content:'';position:absolute;inset:0;border-radius:28px;
+  background:#05070b;opacity:var(--dim,0);pointer-events:none;transition:opacity .12s linear}
 .card:nth-child(1){background:var(--c1)}
 .card:nth-child(2){background:var(--c2)}
 .card:nth-child(3){background:var(--c3)}
@@ -200,7 +205,8 @@ a.sp{color:var(--mid);text-decoration:none;border-bottom:1px solid var(--rim)}
 a.sp:hover{color:var(--fg);border-bottom-color:var(--am)}
 
 @media(max-width:940px){
-  .card{grid-template-columns:1fr;min-height:0;gap:30px}
+  .card{position:static;transform:none;grid-template-columns:1fr;min-height:0;gap:30px}
+  .card::after{display:none}
   .card figure{order:2}
   .card img{max-width:430px;margin:0 auto}
   .pair{grid-template-columns:1fr;gap:26px}
@@ -277,6 +283,7 @@ a.sp:hover{color:var(--fg);border-bottom-color:var(--am)}
 <div class="shelf flat" id="research"><div class="w">
   <div class="hd"><h2>Our research interests</h2></div>
 
+  <div class="cards">
   <article class="card">
     <div>
       <span class="tag on">Active</span>
@@ -316,7 +323,7 @@ a.sp:hover{color:var(--fg);border-bottom-color:var(--am)}
       <p>A closed discovery loop will optimise toward reagent lot and plate position if that is what the measurement happens to reward. We work on detecting self-confirming loops, and on gating what a campaign is allowed to add to its own training set.</p>
       <a class="b b-w repo" href="#">Read the code</a>
     </div>
-    <figure><div class="visual" data-scene="loop" role="img" aria-label="Plates passing a gate: one turned aside, one admitted to the training set."><svg xmlns="http://www.w3.org/2000/svg" role="img" class="poster" viewBox="0 0 520 620" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true"><defs>
+    <figure><div class="visual" data-scene="loop" role="img" aria-label="Results orbiting a loop; at the gate some are admitted and the rest peel away."><svg xmlns="http://www.w3.org/2000/svg" role="img" class="poster" viewBox="0 0 520 620" preserveAspectRatio="xMidYMid meet" fill="none" aria-hidden="true"><defs>
 <radialGradient id="warm"><stop offset="0" stop-color="#f5a524" stop-opacity=".22"/><stop offset="1" stop-color="#f5a524" stop-opacity="0"/></radialGradient>
 <radialGradient id="cool"><stop offset="0" stop-color="#2dd4a7" stop-opacity=".18"/><stop offset="1" stop-color="#2dd4a7" stop-opacity="0"/></radialGradient>
 <filter id="gl" x="-70%" y="-70%" width="240%" height="240%">
@@ -324,6 +331,7 @@ a.sp:hover{color:var(--fg);border-bottom-color:var(--am)}
 </filter>
 </defs><ellipse cx="260" cy="320" rx="250" ry="200" fill="url(#cool)"/><ellipse cx="260" cy="320" rx="190" ry="82" stroke="#5b6782" stroke-width="2"/><circle cx="450" cy="320" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="448" cy="332" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="442" cy="343" r="3.6" fill="#f5a524" opacity="0.8"/><circle cx="433" cy="354" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="420" cy="364" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="404" cy="374" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="384" cy="382" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="355" cy="393" r="4" fill="#f5a524" opacity="0.64"/><circle cx="339" cy="395" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="314" cy="399" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="287" cy="401" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="260" cy="402" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="204" cy="416" r="4" fill="#f5a524" opacity="0.47"/><circle cx="206" cy="399" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="181" cy="395" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="157" cy="389" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="136" cy="382" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="66" cy="400" r="4" fill="#f5a524" opacity="0.31"/><circle cx="100" cy="364" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="87" cy="354" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="78" cy="343" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="72" cy="332" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="-2" cy="357" r="4" fill="#f5a524" opacity="0.14"/><circle cx="72" cy="308" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="78" cy="297" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="87" cy="286" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="100" cy="276" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="116" cy="266" r="3.6" fill="#f5a524" opacity="0.8"/><circle cx="136" cy="258" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="157" cy="251" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="181" cy="245" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="206" cy="241" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="233" cy="239" r="3.6" fill="#f5a524" opacity="0.8"/><circle cx="260" cy="238" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="287" cy="239" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="314" cy="241" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="339" cy="245" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="363" cy="251" r="3.6" fill="#f5a524" opacity="0.8"/><circle cx="384" cy="258" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="404" cy="266" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="420" cy="276" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="433" cy="286" r="4.4" fill="#a8f2da" opacity="0.95"/><circle cx="442" cy="297" r="3.6" fill="#f5a524" opacity="0.8"/><circle cx="448" cy="308" r="4.4" fill="#a8f2da" opacity="0.95"/><rect x="66" y="276" width="8" height="40" rx="3" fill="#ffd79a"/><rect x="66" y="312" width="8" height="40" rx="3" fill="#ffd79a"/><ellipse cx="70" cy="320" rx="34" ry="30" stroke="#f5a524" stroke-width="2" opacity=".6" filter="url(#gl)"/><ellipse cx="260" cy="320" rx="105" ry="45" stroke="#2dd4a7" stroke-opacity=".18" stroke-width="1"/></svg><canvas aria-hidden="true"></canvas></div></figure>
   </article>
+  </div>
 </div></div>
 
 <div class="shelf" id="latest"><div class="w">
@@ -400,6 +408,32 @@ var nv=document.querySelector('header nav');
 if(nv){var c=document.createElement('a');c.href=REPO;c.rel='noopener';c.textContent='Code';nv.appendChild(c);}
 var fl=document.querySelector('.ft .ln');
 if(fl){var c2=document.createElement('a');c2.href=REPO;c2.rel='noopener';c2.textContent='Code';fl.appendChild(c2);}
+
+/* Sticky card stack: each card pins, then dims and shrinks a little as the
+   next one rides up over it. Pure progressive enhancement - with this block
+   removed the cards simply stack normally. */
+(function(){
+ var cards=[].slice.call(document.querySelectorAll('.cards > .card'));
+ if(cards.length<2||RM||!matchMedia('(min-width:941px)').matches)return;
+ cards.forEach(function(c,i){c.style.setProperty('--i',i);});
+ var queued=false;
+ function apply(){
+  queued=false;
+  for(var i=0;i<cards.length-1;i++){
+   var r=cards[i].getBoundingClientRect(), n=cards[i+1].getBoundingClientRect();
+   var p=(r.bottom-n.top)/Math.max(1,r.height);
+   p=p<0?0:p>1?1:p;
+   cards[i].style.setProperty('--s',(1-0.055*p).toFixed(4));
+   cards[i].style.setProperty('--dim',(0.30*p).toFixed(3));
+  }
+  var last=cards[cards.length-1];
+  last.style.setProperty('--s','1'); last.style.setProperty('--dim','0');
+ }
+ function onScroll(){ if(!queued){queued=true;requestAnimationFrame(apply);} }
+ addEventListener('scroll',onScroll,{passive:true});
+ addEventListener('resize',onScroll);
+ apply();
+})();
 
 /* Entrances. One-time and bounded: without this block the page is already
    fully visible, so nothing here can hide content. */
