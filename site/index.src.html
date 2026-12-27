@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nullspace — what your experiment can establish</title>
+<meta name="description" content="A research lab building the verification half of automated science. We determine what an experiment can and cannot establish, from its design, before it runs.">
+<meta name="theme-color" content="#090a0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#090a0c; --shelf:#10141b; --c1:#101620; --c2:#121b28; --c3:#0f1a18;
+  --hair:rgba(255,255,255,.075); --rim:rgba(255,255,255,.17);
+  --fg:#f4f5f7; --mid:#aab2c0; --low:#848d9e;
+  --am:#f5a524; --am2:#ffc46b; --jd:#2dd4a7;
+  --disp:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  --w:1140px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.w{max-width:var(--w);margin:0 auto;padding:0 28px}
+h1,h2,h3{margin:0;font-family:var(--disp);font-weight:500;line-height:1.05;letter-spacing:-.035em}
+h1{font-size:clamp(2.85rem,6.6vw,4.4rem)}
+h2{font-size:clamp(2.1rem,4.4vw,3.05rem)}
+h3{font-size:clamp(1.85rem,3.5vw,2.6rem);line-height:1.1}
+p{margin:0}
+a{color:inherit}
+.m{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.copy{color:var(--mid);max-width:62ch}
+.copy p+p{margin-top:1.1em}
+.copy b{color:var(--fg);font-weight:500}
+a:focus-visible,button:focus-visible{outline:2px solid var(--am);outline-offset:3px;border-radius:6px}
+
+/* masthead */
+header{position:sticky;top:0;z-index:50;background:rgba(9,10,12,.84);backdrop-filter:blur(18px);border-bottom:1px solid var(--hair)}
+header .w{display:flex;align-items:center;gap:30px;height:78px}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none}
+.logo svg{width:28px;height:28px;flex:none}
+.logo b{font-family:var(--disp);font-size:1.38rem;font-weight:700;letter-spacing:-.045em}
+.logo i{font-style:normal;color:var(--low);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:500}
+header nav{display:flex;gap:26px;align-items:center}
+header nav a{font-size:.92rem;color:var(--mid);text-decoration:none;transition:color .18s}
+header nav a:hover{color:var(--fg)}
+.spacer{margin-left:auto}
+
+/* buttons */
+.b{display:inline-flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;
+  font-size:.875rem;font-weight:650;letter-spacing:-.005em;padding:12px 24px;border-radius:100px;
+  text-decoration:none;cursor:pointer;white-space:nowrap;border:2px solid transparent;
+  transition:transform .17s cubic-bezier(.2,.8,.3,1),background .18s,border-color .18s,box-shadow .18s}
+.b-am{background:var(--am);color:#120c02}
+.b-am:hover{background:var(--am2);transform:translateY(-2px);box-shadow:0 10px 30px -10px rgba(245,165,36,.55)}
+.b-out{background:transparent;color:var(--fg);border-color:#78808f}
+.b-out:hover{border-color:var(--fg);transform:translateY(-2px)}
+.b-w{background:#f5f6f8;color:#0d1017}
+.b-w:hover{background:#fff;transform:translateY(-2px)}
+.b-sm{padding:9px 19px;font-size:.84rem}
+
+/* hero */
+.hero{padding:clamp(66px,10vw,132px) 0 0;text-align:center}
+.hero h1{max-width:15ch;margin:0 auto}
+.hero .sub{margin-top:22px;color:var(--mid);font-size:clamp(1.02rem,1.35vw,1.2rem)}
+.cta{margin-top:36px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.heroart{margin:clamp(42px,6vw,76px) auto 0;max-width:1180px;padding:0 10px}
+.heroart svg,.heroart img{display:block;width:100%;height:auto}
+
+/* shelves */
+.shelf{background:var(--shelf);border-radius:36px 36px 0 0;padding:clamp(58px,8.5vw,112px) 0}
+.shelf.flat{border-radius:0}
+.lbl{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--low);font-weight:600;margin-bottom:18px}
+.hd{margin-bottom:clamp(32px,5vw,56px)}
+.hd h2{margin-bottom:18px}
+
+.story{text-align:center}
+.story svg,.story img{display:block;width:100%;max-width:1000px;height:auto;margin:0 auto}
+.story p{font-family:var(--disp);font-size:clamp(1.22rem,2.35vw,1.72rem);line-height:1.42;
+  letter-spacing:-.024em;font-weight:300;color:var(--fg);max-width:30ch;margin:clamp(18px,3vw,34px) auto 0}
+.rule{display:block;margin:clamp(30px,4vw,46px) auto 0}
+
+/* research cards */
+.card{border-radius:28px;border:1px solid var(--hair);overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);align-items:center;
+  gap:clamp(20px,3vw,40px);padding:clamp(34px,4.6vw,62px);min-height:600px}
+.card+.card{margin-top:18px}
+.card:nth-child(1){background:var(--c1)}
+.card:nth-child(2){background:var(--c2)}
+.card:nth-child(3){background:var(--c3)}
+.card h3{margin-bottom:16px}
+.card p{color:var(--mid);font-size:1rem;max-width:44ch}
+.card .b{margin-top:26px}
+.card figure{margin:0;overflow:hidden;border-radius:18px}
+.card svg,.card img{display:block;width:100%;height:auto;
+  transition:transform .65s cubic-bezier(.16,1,.3,1)}
+.card:hover svg,.card:hover img{transform:scale(1.035)}
+.card{transition:border-color .25s cubic-bezier(.16,1,.3,1)}
+.card:hover{border-color:rgba(255,255,255,.16)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;
+  padding:5px 12px;border-radius:100px;margin-bottom:17px;font-weight:600}
+.tag.on{background:rgba(45,212,167,.14);color:var(--jd)}
+.tag.next{background:rgba(255,255,255,.06);color:var(--low)}
+
+/* findings */
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:clamp(26px,5vw,58px);align-items:center}
+.pair+.pair{margin-top:clamp(40px,6vw,78px)}
+.pair.rev>figure{order:-1}
+figure.plot{margin:0;background:rgba(255,255,255,.022);border:1px solid var(--hair);border-radius:22px;padding:clamp(15px,2.2vw,24px)}
+figure.plot svg{display:block;width:100%;height:auto;overflow:hidden}
+figcaption{margin-top:14px;font-size:.79rem;color:var(--low);line-height:1.55}
+.nums{display:flex;gap:clamp(22px,4.5vw,48px);flex-wrap:wrap;margin-top:28px}
+.num .n{font-family:var(--disp);font-size:clamp(1.75rem,3.2vw,2.35rem);font-weight:600;
+  letter-spacing:-.045em;line-height:1;display:block;color:var(--am2)}
+.num .t{font-size:.82rem;color:var(--low);margin-top:9px;display:block;max-width:21ch;line-height:1.45}
+
+/* plate */
+.rig{margin-top:clamp(40px,6vw,72px);background:rgba(255,255,255,.022);border:1px solid var(--hair);border-radius:26px;overflow:hidden}
+.rig-h{display:flex;align-items:center;gap:12px;padding:17px 24px;border-bottom:1px solid var(--hair)}
+.rig-h .a{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--low);font-weight:600}
+.rig-h .z{margin-left:auto;font-size:.78rem;color:var(--low)}
+.pw{padding:clamp(20px,3vw,30px) clamp(16px,3vw,30px) 6px}
+#plate{width:100%;height:auto;display:block;max-width:660px;margin:0 auto}
+.well{transition:fill .45s cubic-bezier(.2,.8,.25,1),r .45s cubic-bezier(.2,.8,.25,1)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:6px 20px 22px}
+.tab{font:inherit;font-size:.8rem;cursor:pointer;color:var(--mid);padding:8px 16px;border-radius:100px;
+  border:1px solid var(--rim);background:transparent;transition:all .17s}
+.tab:hover{color:var(--fg);border-color:rgba(255,255,255,.4)}
+.tab[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:#0d1017;font-weight:600}
+.out{border-top:1px solid var(--hair);display:grid;grid-template-columns:auto auto 1fr;
+  gap:clamp(16px,4vw,44px);align-items:center;padding:20px 24px}
+.o .k{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;color:var(--low);display:block;margin-bottom:5px;font-weight:600}
+.o .v{font-size:1.62rem;font-weight:500;letter-spacing:-.045em;line-height:1}
+.vd{display:flex;gap:12px;align-items:flex-start;border-left:1px solid var(--hair);padding-left:clamp(14px,3vw,28px)}
+.vd .d{width:8px;height:8px;border-radius:50%;flex:none;margin-top:8px;background:var(--am);box-shadow:0 0 0 4px rgba(245,165,36,.16)}
+.vd.ok .d{background:var(--jd);box-shadow:0 0 0 4px rgba(45,212,167,.15)}
+.vd p{font-size:.89rem;color:var(--mid);line-height:1.55}
+.vd b{color:var(--fg);font-weight:500}
+.rig-n{padding:0 24px 20px;font-size:.78rem;color:var(--low);line-height:1.55}
+
+/* status */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:clamp(20px,3.4vw,36px)}
+.col h3{font-family:Inter,sans-serif;font-size:1.02rem;font-weight:600;letter-spacing:-.015em;
+  margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--hair)}
+.col ul{margin:0;padding:0;list-style:none}
+.col li{font-size:.92rem;color:var(--mid);padding:8px 0 8px 20px;position:relative;line-height:1.5}
+.col li::before{content:"";position:absolute;left:0;top:16px;width:6px;height:6px;border-radius:50%;background:var(--low)}
+.col.y li::before{background:var(--jd)}
+.col.n li::before{background:var(--am)}
+
+footer{border-top:1px solid var(--hair);padding:52px 0 70px;background:var(--shelf)}
+.ft{display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start}
+footer p{font-size:.85rem;color:var(--low);max-width:44ch;margin-top:14px;line-height:1.6}
+.ft .ln{margin-left:auto;display:flex;gap:24px;flex-wrap:wrap}
+.ft .ln a{font-size:.88rem;color:var(--mid);text-decoration:none}
+.ft .ln a:hover{color:var(--fg)}
+a.sp{color:var(--mid);text-decoration:none;border-bottom:1px solid var(--rim)}
+a.sp:hover{color:var(--fg);border-bottom-color:var(--am)}
+
+@media(max-width:940px){
+  .card{grid-template-columns:1fr;min-height:0;gap:30px}
+  .card figure{order:2}
+  .card img{max-width:430px;margin:0 auto}
+  .pair{grid-template-columns:1fr;gap:26px}
+  .pair.rev>figure{order:0}
+  .out{grid-template-columns:1fr 1fr;gap:18px}
+  .vd{grid-column:1/-1;border-left:0;border-top:1px solid var(--hair);padding-left:0;padding-top:16px}
+}
+@media(max-width:600px){
+  body{font-size:16px}
+  .w{padding:0 18px}
+  header .w{height:auto;flex-wrap:wrap;padding-top:12px;padding-bottom:11px;gap:9px}
+  header nav{width:100%;gap:18px;justify-content:space-between}
+  header nav a{font-size:.83rem}
+  .spacer{display:none}
+  .hdr-cta{display:none}
+  .cta{flex-direction:column;align-items:stretch}
+  .out{grid-template-columns:1fr}
+  .shelf{border-radius:26px 26px 0 0}
+  .rig-h{flex-direction:column;align-items:flex-start;gap:5px}
+  .rig-h .z{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+
+<header><div class="w">
+  <a class="logo" href="#top">
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <circle cx="16" cy="16" r="12.4" stroke="#f5a524" stroke-width="2.1"/>
+      <path d="M7.2 24.8 24.8 7.2" stroke="#f5a524" stroke-width="2.1" stroke-linecap="round"/>
+    </svg>
+    <b>nullspace</b><i>research</i>
+  </a>
+  <nav aria-label="Primary">
+    <a href="#research">Research</a><a href="#result">Findings</a><a href="#status">Status</a>
+  </nav>
+  <span class="spacer"></span>
+  <a class="b b-out b-sm hdr-cta" id="hdr" href="#research">Explore the lab</a>
+</div></header>
+
+<main id="top">
+
+<section class="hero"><div class="w">
+  <h1>What can this experiment actually establish?</h1>
+  <p class="sub">We're building the half that checks.</p>
+  <div class="cta">
+    <a class="b b-am" href="#research">Explore our research</a>
+    <a class="b b-out" id="code1" href="#result">Read the findings</a>
+  </div>
+</div>
+  <div class="heroart"><img src="assets/hero-rig.svg" alt="A 96-well microplate whose border wells glow, and the stack of images its edge artifact propagates into." width="1070" height="360" fetchpriority="high"></div>
+</section>
+
+<div class="shelf"><div class="w story">
+  <img src="assets/story-plates.svg" alt="" width="1180" height="270" loading="lazy">
+  <p>Nullspace began from a simple worry: that automated science is scaling the production of claims far faster than anyone is checking them. We're building the checking half, starting with the question of what an experiment was ever capable of showing.</p>
+  <svg class="rule" width="100" height="16" viewBox="0 0 100 16" fill="none" aria-hidden="true">
+    <path d="M0 8h30l5-5.5 6 11 5-8.5 4 4.5 5-2h45" stroke="#f5a524" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+  </svg>
+</div></div>
+
+<div class="shelf flat" id="research"><div class="w">
+  <div class="hd"><h2>Our research interests</h2></div>
+
+  <article class="card">
+    <div>
+      <span class="tag on">Active</span>
+      <h3>Identifiability</h3>
+      <p>Some comparisons lie inside the span of an experiment's own nuisance structure. A difference of means still returns a number for them, and that number means nothing. We compute which comparisons a design can support, from its metadata, before a sample is consumed.</p>
+      <a class="b b-w" href="#result">See the method</a>
+    </div>
+    <figure><img src="assets/card-alias.svg" alt="A microplate with a measurement axis lifted off its deck and its aliased component lying flat across the plate." width="520" height="620" loading="lazy"></figure>
+  </article>
+
+  <article class="card">
+    <div>
+      <span class="tag on">Active</span>
+      <h3>Measurement fields</h3>
+      <p>Every instrument, site and protocol leaves a signature on what it measures. We learn those signatures so an observation can be decomposed into biology and apparatus, instead of being assumed to be one of them.</p>
+      <a class="b b-w" href="#result">See the measurements</a>
+    </div>
+    <figure><img src="assets/card-field.svg" alt="A measured surface floating above a microplate, rising at the plate’s borders where the artifact is strongest." width="520" height="620" loading="lazy"></figure>
+  </article>
+
+  <article class="card">
+    <div>
+      <span class="tag next">Scoping</span>
+      <h3>Loop integrity</h3>
+      <p>A closed discovery loop will optimise toward reagent lot and plate position if that is what the measurement happens to reward. We work on detecting self-confirming loops, and on gating what a campaign is allowed to add to its own training set.</p>
+      <a class="b b-w repo" href="#status">Read the code</a>
+    </div>
+    <figure><img src="assets/card-loop.svg" alt="Plates passing a gate: one turned aside, one admitted to the training set." width="520" height="620" loading="lazy"></figure>
+  </article>
+</div></div>
+
+<div class="shelf" id="result"><div class="w">
+  <div class="hd"><div class="lbl">The first result</div><h2>Position manufactures phenotype</h2>
+    <p class="copy" style="margin-top:16px">Measured on public JUMP Cell Painting data, reproducible from the code. Every figure below links to the script that produced it.</p>
+  </div>
+
+  <div class="pair">
+    <div>
+      <div class="copy">
+        <p>We took eight plates on which every well holds the same vehicle control. Those wells are biologically identical by construction, so any structure that survives per-plate robust standardisation belongs to the apparatus.</p>
+        <p><b>Thirty per cent of features have more than a tenth of their variance explained by distance from the plate edge alone.</b> Read the way a screen reads it, position produces about 0.8 standard deviations of apparent activity in wells where nothing is happening.</p>
+      </div>
+      <div class="nums">
+        <div class="num"><span class="n m">0.57 SD</span><span class="t">median shift from plate edge to interior</span></div>
+        <div class="num"><span class="n m">4,655</span><span class="t">features shared across all eight plates</span></div>
+      </div>
+    </div>
+    <figure class="plot">
+      <svg id="c1" viewBox="0 0 560 300" role="img" aria-label="Apparent activity falls from about 1.2 SD at the plate border to 0.45 at the centre."></svg>
+      <figcaption>Apparent activity by ring index. Source: <span class="sp-x m">research/scripts/01_build_fields.py</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="pair rev">
+    <div><div class="copy">
+      <p>The obvious reply is that this is solved — measure the field once, then subtract it. Subtracting a reference field helps only when the two fields correlate above roughly 0.5; below that, the correction adds more structure than it removes.</p>
+      <p><b>Across fifteen plates from three independent laboratories — 105 pairs — not one reaches that break-even, and not one transfer reduced artifact.</b> Same lab, 0.13. Different labs, 0.02. An artifact that will not transfer cannot be fixed by a better reference dataset. It has to be handled in the design.</p>
+    </div></div>
+    <figure class="plot">
+      <svg id="c2" viewBox="0 0 560 330" role="img" aria-label="Field correlation for 105 plate pairs in two groups, every point below a dashed break-even limit at 0.5."></svg>
+      <figcaption>All 105 plate pairs against break-even. Source: <span class="sp-x m">research/scripts/05_cross_source.py</span></figcaption>
+    </figure>
+  </div>
+
+  <figure class="rig" aria-labelledby="rl">
+    <div class="rig-h"><span class="a" id="rl">Where the controls sit</span><span class="z m">384-well · 16 × 24</span></div>
+    <div class="pw"><svg id="plate" viewBox="0 0 520 352" role="img" aria-label="A 384-well plate; control wells marked in amber move with the selected layout."></svg></div>
+    <div class="tabs" role="group" aria-label="Control layout">
+      <button class="tab" data-l="jump" aria-pressed="true">JUMP, columns 2 and 23</button>
+      <button class="tab" data-l="outer" aria-pressed="false">Outer ring</button>
+      <button class="tab" data-l="single" aria-pressed="false">Single column</button>
+      <button class="tab" data-l="random" aria-pressed="false">Random</button>
+      <button class="tab" data-l="strat" aria-pressed="false">Ring-stratified</button>
+    </div>
+    <div class="out">
+      <div class="o"><span class="k">Positional coverage</span><span class="v m" id="rc">0.25</span></div>
+      <div class="o"><span class="k">Spurious activity</span><span class="v m" id="ra">0.938</span></div>
+      <div class="vd" id="rv"><span class="d" aria-hidden="true"></span>
+        <p id="rt"><b>A correction fitted here extrapolates.</b> The controls occupy a quarter of the plate's positional range, so a positional model estimated from them is extended four times beyond the positions it observed.</p>
+      </div>
+    </div>
+    <p class="rig-n">Coverage and activity are measured values, not a simulation. Across the corpus, 89% of 1,872 compound plates have coverage below 0.5, and the pattern holds at 11 of 13 independent sites.</p>
+  </figure>
+</div></div>
+
+<div class="shelf flat" id="status"><div class="w">
+  <div class="hd"><div class="lbl">Status</div><h2>An early lab, stated plainly</h2>
+    <p class="copy" style="margin-top:16px">Verification work is only worth anything if it is honest about itself.</p></div>
+  <div class="grid3">
+    <div class="col y"><h3>What exists</h3><ul>
+      <li>A working implementation of the design checks, validated against brute-force ordinary least squares</li>
+      <li>Measurements on real public data, reproducible from the scripts in the repository</li>
+      <li>A paper draft</li></ul></div>
+    <div class="col n"><h3>What does not</h3><ul>
+      <li>No product, no pricing, no packaging</li>
+      <li>No customers, no funding, no partnerships</li>
+      <li>No benchmark against commercial tooling</li></ul></div>
+    <div class="col"><h3>Open to</h3><ul>
+      <li>Groups willing to run the check against a design they have already executed, where the outcome is known</li>
+      <li>Correspondence from anyone who thinks the transfer result is wrong</li>
+      <li>Layout files from an assay other than Cell Painting</li></ul></div>
+  </div>
+</div></div>
+</main>
+
+<footer><div class="w ft">
+  <div>
+    <a class="logo" href="#top">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="12.4" stroke="#f5a524" stroke-width="2.1"/>
+        <path d="M7.2 24.8 24.8 7.2" stroke="#f5a524" stroke-width="2.1" stroke-linecap="round"/>
+      </svg><b>nullspace</b>
+    </a>
+    <p>Verification infrastructure for automated science. Every figure here is measured from public data and reproducible from the code.</p>
+  </div>
+  <div class="ln"><a href="#research">Research</a><a href="#result">Findings</a><a href="#status">Status</a></div>
+</div></footer>
+
+<script>
+(function(){
+"use strict";
+var REPO="https://github.com/s1g6r/nullspace";
+var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var R=16,C=24;
+function rg(r,c){return Math.min(r,c,R-1-r,C-1-c);}
+var L={
+ jump:{c:0.25,a:0.938,n:32,ok:0,t:"<b>A correction fitted here extrapolates.</b> The controls occupy a quarter of the plate's positional range, so a positional model estimated from them is extended four times beyond the positions it observed."},
+ outer:{c:0.125,a:1.081,n:76,ok:0,t:"<b>The worst case we measured.</b> Controls sit entirely in the border, exactly where the artifact is strongest, covering an eighth of the positional range — so they report the apparatus rather than the baseline."},
+ single:{c:0.25,a:0.998,n:16,ok:0,t:"<b>Asymmetric and under-replicated.</b> One column cannot separate a column effect from a row effect, and sixteen wells leave the baseline noisy as well as biased."},
+ random:{c:0.98,a:0.825,n:32,ok:1,t:"<b>Corrections interpolate.</b> Scattered controls sample nearly the whole positional range, so a positional model stays inside the positions it observed. Residual artifact becomes noise rather than bias."},
+ strat:{c:1.00,a:0.820,n:32,ok:1,t:"<b>Full positional coverage.</b> Controls are balanced across every ring, so the baseline is positionally representative and any later correction interpolates everywhere. Same control count as the JUMP layout."}};
+function mk(k){var m=[],i,r,c;for(i=0;i<R*C;i++)m.push(0);
+ function x(r,c){return r*C+c;}
+ if(k==='jump'){for(r=0;r<R;r++){m[x(r,1)]=1;m[x(r,C-2)]=1;}}
+ else if(k==='single'){for(r=0;r<R;r++)m[x(r,1)]=1;}
+ else if(k==='outer'){for(r=0;r<R;r++)for(c=0;c<C;c++)if(rg(r,c)===0)m[x(r,c)]=1;}
+ else if(k==='random'){var p=[];for(i=0;i<R*C;i++)p.push(i);var s=20261227;
+  function rnd(){s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;}
+  for(i=p.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1)),t=p[i];p[i]=p[j];p[j]=t;}
+  for(i=0;i<32;i++)m[p[i]]=1;}
+ else if(k==='strat'){var br={};
+  for(r=0;r<R;r++)for(c=0;c<C;c++){var q=rg(r,c);(br[q]=br[q]||[]).push(x(r,c));}
+  Object.keys(br).forEach(function(q,qi){var cd=br[q],want=Math.max(1,Math.round(32*cd.length/(R*C))),
+   st=cd.length/want,ph=(qi*0.37)%1;
+   for(var t=0;t<want;t++)m[cd[Math.floor((t+ph)*st)%cd.length]]=1;});}
+ return m;}
+var sv=document.getElementById('plate'),PD=16,CL=(520-PD*2)/C,RD=CL*0.355,cs=[];
+(function(){var p=[],r,c;for(r=0;r<R;r++)for(c=0;c<C;c++)
+ p.push('<circle class="well" cx="'+(PD+CL*c+CL/2).toFixed(2)+'" cy="'+(PD+CL*r+CL/2+8).toFixed(2)+'" r="'+RD.toFixed(2)+'" fill="#222b38"></circle>');
+ sv.innerHTML=p.join('');cs=sv.querySelectorAll('.well');})();
+function paint(k){var m=mk(k),d=L[k],i;
+ for(i=0;i<cs.length;i++){cs[i].setAttribute('fill',m[i]?'#f5a524':'#222b38');cs[i].setAttribute('r',(m[i]?RD*1.17:RD).toFixed(2));}
+ document.getElementById('rc').textContent=d.c.toFixed(2);
+ document.getElementById('ra').textContent=d.a.toFixed(3);
+ document.getElementById('rt').innerHTML=d.t;
+ document.getElementById('rv').classList.toggle('ok',!!d.ok);
+ sv.setAttribute('aria-label','A 384-well plate. '+d.n+' control wells in amber, covering '+d.c.toFixed(2)+' of the positional range.');}
+var tb=document.querySelectorAll('.tab');
+Array.prototype.forEach.call(tb,function(b){b.addEventListener('click',function(){
+ Array.prototype.forEach.call(tb,function(z){z.setAttribute('aria-pressed',z===b?'true':'false');});
+ paint(b.getAttribute('data-l'));});});
+paint('jump');
+
+var TX='#99a1b0',GR='rgba(255,255,255,.07)',FG='#f4f5f7',AM='#f5a524';
+function sz(el){var w=el.getBoundingClientRect().width||560,s=w/560;
+ return{b:Math.max(11,Math.round(11/s)),s:Math.max(10,Math.round(10/s)),c:w<460};}
+function d1(){var el=document.getElementById('c1');if(!el)return;var t=sz(el),
+ D=[[0,1.21],[1,1.02],[2,0.84],[3,0.70],[4,0.60],[5,0.53],[6,0.48],[7,0.45]],
+ W=560,H=300,La=t.c?58:52,Ra=18,T=40,B=t.c?62:52,
+ x=function(v){return La+(v/7)*(W-La-Ra);},y=function(v){return T+(1-(v-0.3)/1.0)*(H-T-B);},p=[],
+ tk=t.c?[0.5,0.9,1.3]:[0.4,0.7,1.0,1.3];
+ tk.forEach(function(v){p.push('<line x1="'+La+'" y1="'+y(v).toFixed(1)+'" x2="'+(W-Ra)+'" y2="'+y(v).toFixed(1)+'" stroke="'+GR+'"/>');
+  p.push('<text x="'+(La-9)+'" y="'+(y(v)+t.b*0.34).toFixed(1)+'" text-anchor="end" font-size="'+t.b+'" fill="'+TX+'" font-family="monospace">'+v.toFixed(1)+'</text>');});
+ var dd=D.map(function(q,k){return(k?'L':'M')+x(q[0]).toFixed(1)+' '+y(q[1]).toFixed(1);}).join(' ');
+ p.push('<path d="'+dd+'" fill="none" stroke="'+AM+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:'+(RM?0:1)+';'+(RM?'':'animation:pl 1.5s ease-out .1s forwards')+'"/>');
+ D.forEach(function(q){p.push('<circle cx="'+x(q[0]).toFixed(1)+'" cy="'+y(q[1]).toFixed(1)+'" r="'+(t.c?5:4.2)+'" fill="'+AM+'"/>');});
+ D.forEach(function(q){if(t.c&&q[0]%2)return;
+  p.push('<text x="'+x(q[0]).toFixed(1)+'" y="'+(H-B+t.b*1.5)+'" text-anchor="middle" font-size="'+t.b+'" fill="'+TX+'" font-family="monospace">'+q[0]+'</text>');});
+ p.push('<text x="'+La+'" y="20" font-size="'+t.s+'" fill="'+TX+'" font-family="monospace">apparent activity (SD)</text>');
+ p.push('<text x="'+((La+W-Ra)/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="'+t.s+'" fill="'+TX+'" font-family="monospace">'+(t.c?'ring index (0 = edge)':'ring index — 0 is the plate border, 7 the centre')+'</text>');
+ el.innerHTML=p.join('');}
+var SA=[0.002,0.002,0.055,0.055,0.057,0.06,0.068,0.073,0.075,0.085,0.091,0.092,0.094,0.095,0.104,0.105,0.109,0.116,0.124,0.132,0.143,0.147,0.153,0.156,0.174,0.175,0.183,0.186,0.192,0.192,0.193,0.195,0.203,0.207,0.211,0.245,0.254];
+var DF=[];(function(){var s=7;for(var i=0;i<68;i++){s=(s*48271)%2147483647;DF.push(Math.round((0.001+(s/2147483647)*0.075)*1000)/1000);}DF.sort(function(a,b){return a-b;});})();
+function d2(){var el=document.getElementById('c2');if(!el)return;var t=sz(el),
+ W=560,H=330,La=t.c?56:52,Ra=t.c?18:20,T=44,B=t.c?74:70,
+ y=function(v){return T+(1-v/0.62)*(H-T-B);},
+ G=[{k:t.c?'same lab':'same laboratory',d:SA},{k:t.c?'diff lab':'different laboratory',d:DF}],
+ cx=function(i){return La+((i+0.5)/2)*(W-La-Ra);},p=[],
+ tk=t.c?[0,0.2,0.4,0.6]:[0,0.1,0.2,0.3,0.4,0.5,0.6];
+ p.push('<rect x="'+La+'" y="'+y(0.5).toFixed(1)+'" width="'+(W-La-Ra)+'" height="'+(H-B-y(0.5)).toFixed(1)+'" fill="rgba(245,165,36,.045)"/>');
+ tk.forEach(function(v){p.push('<line x1="'+La+'" y1="'+y(v).toFixed(1)+'" x2="'+(W-Ra)+'" y2="'+y(v).toFixed(1)+'" stroke="'+GR+'"/>');
+  p.push('<text x="'+(La-9)+'" y="'+(y(v)+t.b*0.34).toFixed(1)+'" text-anchor="end" font-size="'+t.b+'" fill="'+TX+'" font-family="monospace">'+v.toFixed(1)+'</text>');});
+ G.forEach(function(g,gi){var hf=(W-La-Ra)/2*0.30,st=hf*2/Math.max(1,g.d.length-1);
+  g.d.forEach(function(v,i){p.push('<circle cx="'+(cx(gi)-hf+st*i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="'+(t.c?4:3.6)+'" fill="#2dd4a7" fill-opacity=".62"/>');});
+  var mn=g.d.reduce(function(a,b){return a+b;},0)/g.d.length;
+  p.push('<line x1="'+(cx(gi)-hf-8).toFixed(1)+'" y1="'+y(mn).toFixed(1)+'" x2="'+(cx(gi)+hf+8).toFixed(1)+'" y2="'+y(mn).toFixed(1)+'" stroke="'+FG+'" stroke-width="2.2"/>');
+  p.push('<text x="'+cx(gi).toFixed(1)+'" y="'+(H-B+t.b*1.6)+'" text-anchor="middle" font-size="'+t.b+'" fill="#c3cad6">'+g.k+'</text>');
+  p.push('<text x="'+cx(gi).toFixed(1)+'" y="'+(H-B+t.b*3.0)+'" text-anchor="middle" font-size="'+t.s+'" fill="'+TX+'" font-family="monospace">n '+g.d.length+' · mean '+mn.toFixed(3)+'</text>');});
+ p.push('<line x1="'+La+'" y1="'+y(0.5).toFixed(1)+'" x2="'+(W-Ra)+'" y2="'+y(0.5).toFixed(1)+'" stroke="'+AM+'" stroke-width="1.6" stroke-dasharray="5 4"/>');
+ p.push('<text x="'+(W-Ra)+'" y="'+(y(0.5)-9).toFixed(1)+'" text-anchor="end" font-size="'+t.b+'" fill="'+AM+'" font-family="monospace">break-even 0.50</text>');
+ p.push('<text x="'+La+'" y="20" font-size="'+t.s+'" fill="'+TX+'" font-family="monospace">field correlation between plates — none reach the limit</text>');
+ el.innerHTML=p.join('');}
+d1();d2();
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){d1();d2();},160);});
+Array.prototype.forEach.call(document.querySelectorAll('.sp-x'),function(el){
+ var pa=el.textContent.trim();if(!/^research\//.test(pa))return;
+ var a=document.createElement('a');a.href=REPO+'/blob/main/'+pa;a.className='m sp';a.textContent=pa;a.rel='noopener';
+ el.parentNode.replaceChild(a,el);});
+var nv=document.querySelector('header nav');
+if(nv){var cc=document.createElement('a');cc.href=REPO;cc.rel='noopener';cc.textContent='Code';nv.appendChild(cc);}
+var fl=document.querySelector('.ft .ln');
+if(fl){var c2=document.createElement('a');c2.href=REPO;c2.rel='noopener';c2.textContent='Code';fl.appendChild(c2);}
+var rp=document.querySelector('.card .repo');if(rp){rp.href=REPO;}
+var sx=document.createElement('style');sx.textContent='@keyframes pl{to{stroke-dashoffset:0}}';document.head.appendChild(sx);
+
+/* Entrances. One-time and bounded: without this block the page is already
+   fully visible, so nothing here can hide content. */
+(function(){
+ if(!('IntersectionObserver' in window)||!Element.prototype.animate)return;
+ if(RM)return;
+ var EASE='cubic-bezier(0.16, 1, 0.3, 1)';
+ function play(el,frames,dur,delay){
+  if(!el||document.hidden)return;
+  try{el.animate(frames,{duration:dur,delay:delay||0,easing:EASE,fill:'backwards'});}catch(e){}
+ }
+ function wipe(el,delay){            /* text rises out from behind a mask */
+  play(el,[{transform:'translateY(26px)',clipPath:'inset(0 0 88% 0)',opacity:.25},
+           {transform:'translateY(0)',clipPath:'inset(0 0 -14% 0)',opacity:1}],840,delay);
+ }
+ function rise(el,delay,dy,sc){
+  play(el,[{transform:'translateY('+(dy||20)+'px)'+(sc?' scale('+sc+')':''),opacity:.15},
+           {transform:'none',opacity:1}],700,delay);
+ }
+ function enter(el){
+  if(el.matches('h1,h2')){wipe(el,0);return;}
+  if(el.matches('.card')){
+   play(el,[{transform:'translateY(40px) scale(.968)',opacity:.3},{transform:'none',opacity:1}],980,0);
+   wipe(el.querySelector('h3'),140);
+   rise(el.querySelector('.tag'),90,12);
+   rise(el.querySelector('p'),250,16);
+   rise(el.querySelector('.b'),350,14);
+   play(el.querySelector('svg'),[{transform:'translate(46px,30px) scale(.88)',opacity:.1},
+                                 {transform:'none',opacity:1}],1100,120);
+   return;
+  }
+  if(el.matches('.nums,.grid3')){
+   Array.prototype.forEach.call(el.children,function(c,i){rise(c,i*110,18);});return;
+  }
+  if(el.matches('.heroart,.story svg')){rise(el,0,34,.95);return;}
+  rise(el,0,24);
+ }
+ var io=new IntersectionObserver(function(es){
+  es.forEach(function(e){
+   if(!e.isIntersecting)return;
+   io.unobserve(e.target); enter(e.target);
+  });
+ },{rootMargin:'0px 0px -12% 0px',threshold:.15});
+ ['h2','.card','.nums','.grid3','figure.plot','.rig','.heroart','.story svg','.story p','.lbl']
+  .forEach(function(sel){Array.prototype.forEach.call(document.querySelectorAll(sel),function(n){io.observe(n);});});
+ /* the hero is above the fold: run it on load rather than on scroll */
+ addEventListener('load',function(){
+  wipe(document.querySelector('h1'),60);
+  rise(document.querySelector('.hero .sub'),300,16);
+  rise(document.querySelector('.cta'),420,16);
+ });
+})();
+})();
+</script>
+</body>
+</html>

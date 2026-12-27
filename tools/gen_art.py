@@ -34,7 +34,20 @@ class Iso:
                 self.oy + (u + v) * S * self.k - lift * self.k)
 
 
-DEFS = f'''<defs>
+MOTION = '''<style>
+@keyframes nsPulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes nsFlow{to{stroke-dashoffset:-32}}
+@keyframes nsFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes nsRing{0%{transform:scale(.6);opacity:.55}100%{transform:scale(1.9);opacity:0}}
+.hl{animation:nsPulse 5s ease-in-out infinite}
+.fw{stroke-dasharray:5 11;animation:nsFlow 1.9s linear infinite}
+.fl{animation:nsFloat 8s ease-in-out infinite}
+.rg{transform-box:fill-box;transform-origin:center;animation:nsRing 4.4s ease-out infinite}
+@media(prefers-reduced-motion:reduce){[class^='sc'],.hl,.fw,.fl,.rg{animation:none!important}}
+</style>
+'''
+
+DEFS = f'''<defs>{MOTION}
 <linearGradient id="top" x1="0" y1="0" x2=".7" y2="1">
   <stop offset="0" stop-color="#2b3444"/><stop offset=".45" stop-color="#1e2635"/><stop offset="1" stop-color="#161d29"/>
 </linearGradient>
@@ -75,7 +88,7 @@ def poly(pts, **kw):
     return f'<polygon points="{d}" {a}/>'
 
 
-def plate(iso, lit=None, lift=0.0, detail=2, shadow=True, body=True, dim=1.0):
+def plate(iso, lit=None, lift=0.0, detail=2, shadow=True, body=True, dim=1.0, scan=False):
     """Draw one microplate. `lit(r,c)` returns None, 'am' or 'jd'."""
     lit = lit or (lambda r, c: None)
     k = iso.k
@@ -111,8 +124,9 @@ def plate(iso, lit=None, lift=0.0, detail=2, shadow=True, body=True, dim=1.0):
             x, y = iso.P(U0 + c * PITCH, V0 + r * PITCH, lift)
             m = lit(r, c)
             if m:
-                halos.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx*2.5:.1f}" ry="{ry*2.5:.1f}" '
-                             f'fill="url(#{"halo" if m=="am" else "haloJ"})"/>')
+                halos.append(f'<ellipse class="hl" cx="{x:.1f}" cy="{y:.1f}" rx="{rx*2.5:.1f}" ry="{ry*2.5:.1f}" '
+                             f'fill="url(#{"halo" if m=="am" else "haloJ"})" '
+                             f'style="animation-delay:{((r*COLS+c)%11)*0.42:.2f}s"/>')
             if detail >= 2:
                 wells.append(f'<ellipse cx="{x:.1f}" cy="{y+3.4*k:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="#070a0f"/>')
             wells.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="url(#bore)"/>')
@@ -131,6 +145,20 @@ def plate(iso, lit=None, lift=0.0, detail=2, shadow=True, body=True, dim=1.0):
                 wells.append(f'<path d="M{x+rx:.1f} {y:.1f} A{rx:.1f} {ry:.1f} 0 0 1 {x-rx:.1f} {y:.1f}" '
                              f'stroke="#0a0e14" stroke-width="{1.2*k:.1f}" fill="none" opacity=".8"/>')
     o += halos + wells
+    if scan:
+        dx, dy = PW * C * k, PW * S * k
+        a, b = iso.P(0, 0, lift), iso.P(0, PD, lift)
+        o.append(f'<linearGradient id="scang" x1="0" y1="0" x2="1" y2="0">'
+                 f'<stop offset="0" stop-color="{AM2}" stop-opacity="0"/>'
+                 f'<stop offset=".5" stop-color="#fff" stop-opacity=".85"/>'
+                 f'<stop offset="1" stop-color="{AM2}" stop-opacity="0"/></linearGradient>')
+        uid = f"{int(round(k*1000))}"
+        o.append(f'<style>@keyframes nsScan{uid}{{0%{{transform:translate(0,0);opacity:0}}'
+                 f'12%{{opacity:.95}}88%{{opacity:.95}}'
+                 f'100%{{transform:translate({dx:.1f}px,{dy:.1f}px);opacity:0}}}}'
+                 f'.sc{uid}{{animation:nsScan{uid} 5.4s cubic-bezier(.45,0,.55,1) infinite}}</style>')
+        o.append(poly([a, b, (b[0] + 7 * C * k, b[1] + 7 * S * k), (a[0] + 7 * C * k, a[1] + 7 * S * k)],
+                      fill="url(#scang)", **{"class": "sc" + uid}))
     nx, ny = iso.P(6 * MM, 6 * MM, lift)
     o.append(f'<path d="M{nx:.1f} {ny+4*k:.1f} l{9*k:.1f} {-5*k:.1f} l{9*k:.1f} {5*k:.1f} l{-9*k:.1f} {5*k:.1f} Z" fill="#3b4557"/>')
     return "".join(o)
@@ -158,6 +186,7 @@ def hero():
     link, bodyp = [], []
     for i in range(4):
         pi = Iso(566 + i * 150, 132 - i * 27, 0.52)
+        bodyp.append('<g class="fl" style="animation-delay:%.2fs">' % (i*0.9))
         bodyp.append(poly([pi.P(0, 0), pi.P(PW, 0), pi.P(PW, PD), pi.P(0, PD)],
                           fill="#101826", fill_opacity=f"{0.42-i*0.075:.2f}",
                           stroke="#3d4a5c", stroke_opacity=f"{0.66-i*0.075:.2f}", stroke_width="1.2"))
@@ -167,12 +196,14 @@ def hero():
                 t = max(0.0, 1 - min(r, cc, ROWS - 1 - r, COLS - 1 - cc) / 2.6)
                 bodyp.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{2.2+1.5*t:.1f}" fill="{AM}" '
                              f'opacity="{(0.14+0.68*t)*(1-i*0.15):.2f}"/>')
+        bodyp.append('</g>')
         prev = iso.P(PW / 2, PD / 2) if i == 0 else Iso(566 + (i - 1) * 150, 132 - (i - 1) * 27, 0.52).P(PW / 2, PD / 2)
         here = pi.P(PW / 2, PD / 2)
-        link.append(f'<line x1="{prev[0]:.1f}" y1="{prev[1]:.1f}" x2="{here[0]:.1f}" y2="{here[1]:.1f}" '
-                    f'stroke="{AM}" stroke-width="1.4" opacity="{0.34-i*0.06:.2f}"/>')
+        link.append(f'<line class="fw" x1="{prev[0]:.1f}" y1="{prev[1]:.1f}" x2="{here[0]:.1f}" y2="{here[1]:.1f}" '
+                    f'stroke="{AM}" stroke-width="1.8" opacity="{0.5-i*0.07:.2f}" '
+                    f'style="animation-delay:{i*0.34:.2f}s"/>')
     o += link + bodyp
-    o.append(plate(iso, EDGE))
+    o.append(plate(iso, EDGE, scan=True))
     return svg(130, 20, 1070, 360, "".join(o))
 
 
@@ -189,7 +220,7 @@ def story():
 # ─────────────────────────── card 1: a contrast lifted off the deck
 def card_alias():
     iso = Iso(250, 300, 0.56)
-    o = [plate(iso, EDGE)]
+    o = [plate(iso, EDGE, scan=True)]
     base = iso.P(U0 + 3 * PITCH, V0 + 5 * PITCH)
     tip = iso.P(U0 + 3 * PITCH, V0 + 5 * PITCH, 258)
     shad = iso.P(U0 + 10.2 * PITCH, V0 + 1.4 * PITCH)
@@ -202,8 +233,9 @@ def card_alias():
     o.append(f'<circle cx="{tip[0]:.1f}" cy="{tip[1]:.1f}" r="9" fill="#fff" filter="url(#g2)"/>')
     o.append(f'<circle cx="{shad[0]:.1f}" cy="{shad[1]:.1f}" r="6.5" fill="{AM2}" filter="url(#g2)"/>')
     for n in range(4):
-        o.append(f'<ellipse cx="{tip[0]:.1f}" cy="{tip[1]:.1f}" rx="{20+n*26}" ry="{20+n*26}" '
-                 f'stroke="#fff" stroke-opacity="{0.15-n*0.032:.2f}" stroke-width="1"/>')
+        o.append(f'<ellipse class="rg" cx="{tip[0]:.1f}" cy="{tip[1]:.1f}" rx="26" ry="26" '
+                 f'stroke="#fff" stroke-opacity=".4" stroke-width="1.2" '
+                 f'style="animation-delay:{n*1.1:.2f}s"/>')
     return svg(-6, 112, 540, 620, "".join(o))
 
 

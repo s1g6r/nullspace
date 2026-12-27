@@ -170,3 +170,47 @@ aliased shadow (identifiability), a measured surface floating above the plate
 (fields), plates through a gate (loop).
 
 Deleted: hero-split.svg, story-arbors.svg. Both were the old genre.
+
+## Motion pass — 27 Dec 2026
+
+Sagar asked for the movement the reference has. Read how it actually does it
+rather than guessing: IntersectionObserver plus the Web Animations API for
+one-time entrances, and plain CSS keyframes for ambient loops. Easing is
+cubic-bezier(0.16, 1, 0.3, 1) throughout. Both layers are progressive
+enhancement — the page is fully visible and readable with the script removed.
+
+Two layers here:
+
+**Entrances** (JS). Headings wipe up from behind a clip-path mask with a
+small translate; cards rise and scale from .968 while their tag, title, body,
+button and illustration stagger in behind them; figure groups stagger their
+children at 110ms. Each element fires once, then is unobserved.
+
+**Ambient** (CSS inside the SVGs). A reader scan sweeps the deck of the hero
+and identifiability plates on a 5.4s cycle. Lit wells breathe on a 5s pulse,
+offset per well so the border shimmers rather than blinking in unison. Data
+marches along the hero's connectors as dashes flowing from the plate into the
+image stack. The image planes drift on an 8s float. The lifted contrast pings
+expanding rings.
+
+### Decisions worth flagging
+- **The illustrations had to be inlined into the HTML.** Verified by test:
+  CSS animations inside an SVG run when the file is the document and when it
+  is inline, but NOT when the browser loads it through <img>, and not through
+  <object> either. As <img> the art sat frozen on four identical frames.
+  Inline it animates (389 running animations on the page).
+- That makes index.html a build artifact. tools/build.py inlines the five
+  SVGs into site/index.src.html and writes site/index.html. Edit the source,
+  never the built file. Cost is 469 KB raw, 55 KB gzipped — acceptable for
+  five illustrations, and it is one request instead of six.
+- Inlining collides IDs and keyframe names across the five files. The shared
+  gradient definitions are byte-identical so collisions there are harmless,
+  but the scan keyframes encode a travel distance that depends on each
+  plate's scale, so those are suffixed per scale (nsScan620, nsScan560).
+
+### Verification
+389 animations running; the hero region produced four distinct frames over
+three seconds. Under prefers-reduced-motion both layers go fully silent — 0
+animations, two identical frames. Zero horizontal overflow at 390 and 1440,
+no console errors. Scanner unchanged at 8 findings, all previously
+dispositioned.
