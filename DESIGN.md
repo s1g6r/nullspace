@@ -308,3 +308,41 @@ The hero fills about three quarters of its frame width, not all of it; a
 plate plus a receding stack is an inherently deep composition and depth costs
 vertical room. And these were tuned against SwiftShader in headless Chromium,
 not real GPU hardware.
+
+## Variety pass — 27 Dec 2026
+
+Sagar: the plate repeated five times was repetitive, and the reference has
+variety. Correct. Somn runs five *different* subjects — EEG rig, wearables,
+dendrites, data panels, a hand — held together by one visual language, not one
+prop five times. I had taken "object illustration" and turned it into a single
+object.
+
+Five distinct scenes now, unified by palette and lighting rather than subject:
+
+1. **Hero — the null space itself.** A drifting field of measurement points
+   with a translucent subspace cutting through it; jade vectors clear the
+   plane and are recoverable, amber vectors lie inside it and are not. This is
+   literally what the lab's name means, and it belongs at the top.
+2. **Story — claims outpacing checks.** A recursive tree branching outward,
+   almost every tip amber and unverified, a scattered few jade.
+3. **Identifiability — the decomposition.** One white contrast vector, its
+   amber projection lying in the subspace, the jade residual that survives,
+   with the dashed drop between them and rings pulsing at the foot.
+4. **Measurement fields — an instrument's signature.** A warped surface
+   rippling above a flat sensor array, with probes reading down through it.
+5. **Loop integrity — the gate.** Particles orbiting a ring; at the gate the
+   rejected ones peel outward in amber and fade, the admitted stay jade.
+
+### Decisions worth flagging
+- The microplate is gone entirely. It was literal where the subject is
+  abstract, and it could only ever say one thing.
+- Posters were regenerated to match their scenes. They are now deliberately
+  thin sketches rather than detailed artwork, since they exist only until
+  WebGL takes over. **The page dropped from 461 KB to 74 KB — 15 KB gzipped.**
+- tools/plate.py deleted.
+
+### Verification
+All five scenes reach ready; no console errors; zero horizontal overflow at
+390 and 1440. Under reduced motion the WAAPI entrances go silent and scenes
+render one static frame instead of animating. Scanner at 13, all previously
+dispositioned categories. Checked under SwiftShader, not real GPU.
