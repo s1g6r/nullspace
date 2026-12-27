@@ -77,3 +77,34 @@ of the measurement, not before it.
 - n is small: 8 plates, 3 batches, one source for the field; 3 cross-batch
   pairs for the transfer result. The corpus audit is large (2,255 plates) but
   that is a layout audit, not a measurement.
+
+### **Load-bearing: extending to three laboratories changed the strength of the claim**
+The single-source study rested on three batch-level fields and three cross-batch
+pairs, which was the paper's weakest point. Pulling seven more control-only
+plates from source_5 and source_10 gave fifteen plates across three independent
+laboratories and 105 plate pairs.
+
+The result got stronger rather than weaker, which is the outcome that was not
+guaranteed:
+
+- 0 of 105 pairs reach the 0.5 break-even.
+- 0 of 105 naive transfers reduce artifact.
+- Same-laboratory field correlation 0.130; different-laboratory 0.023.
+- Artifact magnitude is comparable at all three sites (0.96-1.11 robust SD),
+  so the phenomenon is universal while its shape is plate-specific.
+
+Also recorded: batch-averaged fields correlate 0.244 while single plates
+correlate 0.130 within a source. Averaging raises apparent correlation by
+suppressing well-level noise, not because more of the field is shared. The
+paper states both numbers so the earlier one is not read as superseded data.
+
+### Review findings acted on
+An independent reviewer, briefed artifact-first and without the build
+reasoning, found: a viewBox height shorter than the drawing height, clipping an
+axis title on the page's first exhibit; chart type rendering at roughly 4.5 CSS
+px on a phone; red used decoratively in five places against the project's own
+rule that it means a limit or a failure; two mobile nav destinations dropped
+with no replacement; body measure running to about 80 characters; and no
+outbound link to the code anywhere on a page whose entire argument is "check
+this yourself". All were real and all are fixed, except the last, which is
+blocked on the repository not existing yet.
