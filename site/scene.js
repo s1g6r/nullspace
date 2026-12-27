@@ -88,6 +88,7 @@ function glow(color, w, h, opacity = 0.5) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
     new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
   m.rotation.x = -Math.PI / 2;
+  m.userData.noFit = true;
   return m;
 }
 
@@ -152,14 +153,14 @@ const BUILD = {
     const stack = new THREE.Group();
     for (let k = 0; k < 4; k++) {
       const d = dataPlane(k);
-      d.position.set(PW * 0.60 + k * PW * 0.33, 1.9 + k * 1.25, -k * 0.45);
+      d.position.set(PW * 0.62 + k * PW * 0.36, 1.1 + k * 0.72, -k * 0.3);
       d.rotation.z = -0.08; d.scale.setScalar(0.92 - k * 0.04); stack.add(d);
     }
     root.add(stack);
-    return { camera: [11, 8.5, 15], target: [5.5, 1.6, 0], margin: 1.0, tick(t) {
+    return { camera: [13, 4.4, 15], target: [5.5, 0.6, 0], fill: 0.95, tick(t) {
       bar.position.x = -PW / 2 + ((t * 0.38) % 1) * PW;
       bar.material.opacity = 0.5 * Math.sin(Math.PI * ((t * 0.38) % 1)) ** 0.5;
-      stack.children.forEach((d, k) => { d.position.y = 1.9 + k * 1.25 + Math.sin(t * 0.7 + k) * 0.14; });
+      stack.children.forEach((d, k) => { d.position.y = 1.1 + k * 0.72 + Math.sin(t * 0.7 + k) * 0.12; });
     } };
   },
   alias(root) {
@@ -180,7 +181,7 @@ const BUILD = {
         new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide }));
       r.position.copy(tip.position); root.add(r); return r;
     });
-    return { camera: [10, 10.5, 13], target: [0, 2.2, 0], margin: 1.02, fit: p, tick(t) {
+    return { camera: [6.5, 13.5, 9], target: [0, 1.4, 0], fill: 0.90, fit: p, tick(t) {
       rings.forEach((r, k) => {
         const u = ((t * 0.34 + k / 3) % 1);
         r.scale.setScalar(0.6 + u * 7); r.material.opacity = 0.5 * (1 - u);
@@ -198,7 +199,7 @@ const BUILD = {
         new THREE.MeshBasicMaterial({ color: JD }));
       m.position.set(U0 + c * PITCH, PH / 2 + 2.9, V0 + r * PITCH); root.add(m); return m;
     });
-    return { camera: [11, 10, 13], target: [0, 1.6, 0], margin: 1.06, fit: p, tick(t) {
+    return { camera: [6.5, 13, 9.5], target: [0, 1.2, 0], fill: 0.90, fit: p, tick(t) {
       const a = f.userData.geo.attributes.position;
       for (let i = 0; i < a.count; i++) a.setZ(i, base[i * 3 + 2] * (1 + Math.sin(t * 0.9 + i * 0.06) * 0.07));
       a.needsUpdate = true;
@@ -213,7 +214,7 @@ const BUILD = {
       new THREE.MeshStandardMaterial({ color: AM, emissive: AM, emissiveIntensity: 1.1 }));
     gate.rotation.x = Math.PI / 2; gate.position.y = PH / 2 + 0.3; root.add(gate);
     const gate2 = gate.clone(); gate2.scale.setScalar(0.72); root.add(gate2);
-    return { camera: [10, 11, 13], target: [0, 1, 0], margin: 1.04, fit: p, tick(t) {
+    return { camera: [6, 13.5, 9], target: [0, 0.8, 0], fill: 0.90, fit: p, tick(t) {
       gate.rotation.z = t * 0.22; gate2.rotation.z = -t * 0.3;
       gate.material.emissiveIntensity = 0.8 + Math.sin(t * 1.6) * 0.35;
     } };
@@ -225,8 +226,8 @@ const BUILD = {
       p.scale.setScalar(1 - k * 0.07); g.add(p);
     }
     root.add(g);
-    root.add(glow(AM, PW * 5, PD + 6, 0.2).translateY(PH / 2 + 0.05));
-    return { camera: [8, 13, 20], target: [2, 0, 1], margin: 1.08, tick(t) {
+    root.add(glow(AM, PW * 3.4, PD + 5, 0.2).translateY(PH / 2 + 0.05));
+    return { camera: [11, 5.4, 19], target: [2, 0, 1], fill: 0.93, tick(t) {
       g.children.forEach((p, k) => { p.position.y = -k * 0.5 + Math.sin(t * 0.6 + k * 0.8) * 0.14; });
     } };
   }
@@ -261,9 +262,62 @@ function mount(host) {
   const home = new THREE.Vector3(...spec.camera);
   const target = new THREE.Vector3(...(spec.target || [0, 0, 0]));
 
-  const box = new THREE.Box3(), size3 = new THREE.Vector3(), mid = new THREE.Vector3();
+  const box = new THREE.Box3(), mid = new THREE.Vector3();
   const dir = home.clone().sub(target).normalize();
-  const margin = spec.margin || 1.18;
+  const fill = spec.fill || 0.92;          // fraction of the frame to occupy
+  const corners = Array.from({ length: 8 }, () => new THREE.Vector3());
+
+  /* Solve for the camera distance that just fits the subject.
+
+     Fit the subject's ORIENTED box, not its world-axis box. The scene is
+     rotated, so a world AABB is much larger than the content and the solver
+     converges on a correct fit of the wrong shape, leaving everything small. */
+  const lb = new THREE.Box3(), mInv = new THREE.Matrix4(), mTmp = new THREE.Matrix4();
+  const gBox = new THREE.Box3();
+
+  function localBounds(obj) {
+    obj.updateWorldMatrix(true, true);
+    mInv.copy(obj.matrixWorld).invert();
+    lb.makeEmpty();
+    obj.traverse(o => {
+      if (!o.geometry || o.userData.noFit) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      gBox.copy(o.geometry.boundingBox);
+      gBox.applyMatrix4(mTmp.multiplyMatrices(mInv, o.matrixWorld));
+      lb.union(gBox);
+    });
+    return lb;
+  }
+
+  function frame() {
+    const subject = spec.fit || root;
+    const b = localBounds(subject);
+    if (b.isEmpty()) return;
+    for (let i = 0; i < 8; i++) corners[i].set(
+      i & 1 ? b.max.x : b.min.x,
+      i & 2 ? b.max.y : b.min.y,
+      i & 4 ? b.max.z : b.min.z).applyMatrix4(subject.matrixWorld);
+    mid.set(0, 0, 0);
+    for (const c of corners) mid.add(c);
+    mid.multiplyScalar(1 / 8);
+    let dist = corners.reduce((m, c) => Math.max(m, c.distanceTo(mid)), 0) * 2.2;
+    for (let it = 0; it < 5; it++) {
+      camera.position.copy(mid).addScaledVector(dir, dist);
+      camera.lookAt(mid);
+      camera.updateMatrixWorld(true);
+      camera.updateProjectionMatrix();
+      let m = 0;
+      for (const c of corners) {
+        const v = c.clone().project(camera);
+        m = Math.max(m, Math.abs(v.x), Math.abs(v.y));
+      }
+      if (!isFinite(m) || m <= 0) break;
+      dist *= m / fill;
+    }
+    target.copy(mid);
+    home.copy(mid).addScaledVector(dir, dist);
+
+  }
 
   function size() {
     const r = host.getBoundingClientRect();
@@ -271,14 +325,7 @@ function mount(host) {
     renderer.setSize(r.width, r.height, false);
     camera.aspect = r.width / r.height;
     camera.updateProjectionMatrix();
-    // fit the whole scene in view, whatever the card's shape
-    box.setFromObject(spec.fit || root); box.getSize(size3); box.getCenter(mid);
-    const fov = camera.fov * Math.PI / 180;
-    const fitH = (size3.y / 2) / Math.tan(fov / 2);
-    const fitW = (Math.max(size3.x, size3.z) / 2) / Math.tan(fov / 2) / camera.aspect;
-    const dist = Math.max(fitH, fitW) * margin;
-    target.copy(mid);
-    home.copy(mid).add(dir.clone().multiplyScalar(dist));
+    frame();
   }
   size();
   addEventListener('resize', size);
@@ -294,7 +341,7 @@ function mount(host) {
   const clock = new THREE.Clock();
   let running = false, raf = 0;
 
-  function frame() {
+  function loop() {
     const t = clock.getElapsedTime();
     px += (tx - px) * 0.05; py += (ty - py) * 0.05;
     camera.position.set(home.x + px * 2.2, home.y - py * 1.6, home.z);
@@ -304,10 +351,10 @@ function mount(host) {
       spec.tick && spec.tick(t);
     }
     renderer.render(scene, camera);
-    if (running) raf = requestAnimationFrame(frame);
+    if (running) raf = requestAnimationFrame(loop);
   }
 
-  function start() { if (running) return; running = true; clock.start(); frame(); }
+  function start() { if (running) return; running = true; clock.start(); loop(); }
   function stop() { running = false; cancelAnimationFrame(raf); }
 
   size();

@@ -273,3 +273,38 @@ All five scenes reach scene-ready under WebGL; no console errors; zero
 horizontal overflow at 390 and 1440. Verified with SwiftShader in headless
 Chromium — I have not seen it on real GPU hardware, so judge the final look
 on your Mac.
+
+### Camera framing — what went wrong and the fix
+
+Three wrong attempts before this worked, recorded because the failure mode is
+not obvious:
+
+1. Axis-aligned extents (`sizeX / tan(fov/2) / aspect`). Wrong once the scene
+   is rotated: the world AABB of a rotated object is far larger than the
+   object, so the solver fitted a correct camera to the wrong shape and the
+   subject came out small.
+2. Bounding sphere. Wrong for anything not roughly spherical — fitting a wide
+   flat scene's sphere into the *smaller* of the two field-of-view angles put
+   the camera miles away.
+3. Projecting the world AABB's corners. Same flaw as (1): the corners of an
+   axis-aligned box around a rotated object stick out into empty space.
+
+What works: compute the subject's bounding box in its OWN local space, push
+those 8 corners through its world matrix to get the true oriented box, then
+solve for distance by projecting them and iterating until the largest |NDC|
+hits a target fill fraction. Transparent glow sheets are tagged
+`userData.noFit` and excluded, since they are much larger than the subject.
+
+Measuring separate ndcX and ndcY then showed the remaining problem: in a wide
+frame the camera's downward angle maps scene *depth* into vertical screen
+space, so a 2.97:1 hero was being fitted to its height with ndcX at 0.47 —
+half the width unused. Fixed by lowering the wide scenes' cameras, steepening
+the portrait cards' cameras (their ndcY went 0.51 to ~0.72), flattening the
+hero stack, and giving each visual an explicit aspect-ratio instead of
+inheriting the poster's.
+
+### Still short of the reference
+The hero fills about three quarters of its frame width, not all of it; a
+plate plus a receding stack is an inherently deep composition and depth costs
+vertical room. And these were tuned against SwiftShader in headless Chromium,
+not real GPU hardware.
