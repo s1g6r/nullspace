@@ -8,7 +8,7 @@ files add about 44 KB over the wire once gzipped.
 
 Run after tools/gen_art.py.
 """
-import os, re, sys
+import hashlib, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "site", "index.src.html")
@@ -61,6 +61,12 @@ def main():
     out, n = IMG.subn(inline, src)
     if not n:
         sys.exit("no <img src=\"assets/*.svg\"> found in the source")
+    # stamp the module with its own hash: browsers cache scene.js separately
+    # from the page, so without this a deploy ships new HTML against old JS
+    sj = os.path.join(ROOT, "site", "scene.js")
+    if os.path.exists(sj):
+        h = hashlib.sha256(open(sj, "rb").read()).hexdigest()[:10]
+        out = out.replace('src="scene.js"', f'src="scene.js?v={h}"')
     note = "<!-- built from index.src.html by tools/build.py; edit the source, not this file -->\n"
     out = out.replace("<!DOCTYPE html>", "<!DOCTYPE html>\n" + note, 1)
     open(DST, "w", encoding="utf-8").write(out)
