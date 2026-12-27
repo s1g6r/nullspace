@@ -148,3 +148,25 @@ still flips coverage 0.25 -> 1.00 and activity 0.938 -> 0.820 on
 ring-stratified, verdict amber -> jade.
 
 No independent reviewer was used on this pass.
+
+### Art pass 2 — same day
+
+Sagar's verdict on pass 1: "vibecoded slop", the images not impressive.
+Correct. Pass 1's illustrations were abstract generative vector art — dot
+grids, gradient streamlines, a recursive branching tree. That is the most
+recognisably machine-made genre there is, and it is not what the reference
+does. The reference illustrates *objects* with depth and material.
+
+Rebuilt on one primitive: a 96-well microplate in 30-degree isometric with
+real wall thickness and a visible skirt, per-face material gradients, well
+rims lit on the upper arc and dark on the lower, recessed bores with inner
+shadow, liquid with a meniscus highlight, the A1 notch and a contact shadow.
+The finding lives in the object — the border ring glows because that is where
+the artifact is — instead of being annotated beside it.
+
+Scenes compose that object: the plate feeding an image stack (hero), a
+campaign of plates receding (story), a contrast lifted off the deck with its
+aliased shadow (identifiability), a measured surface floating above the plate
+(fields), plates through a gate (loop).
+
+Deleted: hero-split.svg, story-arbors.svg. Both were the old genre.
