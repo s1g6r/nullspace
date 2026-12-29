@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nullspace</title><meta name="claude:search" content="The website of Nullspace, an early research lab that checks what an experiment can really show. It opens as a scroll-driven 3D film of a lab plate built from real public readings, then lets you place control wells on a plate and see how much of it they cover.">
+<title>The first study, Nullspace</title><meta name="claude:search" content="The website of Nullspace, an early research lab that checks what an experiment can really show. It opens as a scroll-driven 3D film of a lab plate built from real public readings, then lets you place control wells on a plate and see how much of it they cover.">
 <meta name="description" content="Nullspace is a research lab that works out what an experiment can really show, from its design, before it runs."><meta name="theme-color" content="#06070a">
 <style>/*FONT*/
 :root{--ink:#f1f3f6;--soft:#a5aebc;--bg:#06070a;--am:#ffb13d;--jd:#3fe0b0;--paper:#eceff1;--dark:#10141a;--mut:#4d5661}
@@ -51,7 +51,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
  #lab .in{padding:76px 20px 0}.row,.foot .in{grid-template-columns:minmax(0,1fr)}.tool{margin-top:28px;grid-template:"p" auto "b" auto "r" auto/minmax(0,1fr)}.pre{margin-top:14px}.res{margin-top:26px;min-height:300px}#pl{border-radius:14px}.row{padding:26px 0}.foot .in{padding:48px 20px 56px!important}
 }
 </style></head><body>
-<header class="top"><a class="brand" href="#">nullspace</a><a href="#try">Try it</a><a href="#work">Research</a><button type="button" id="still" aria-pressed="false">Pause motion</button></header>
+<header class="top"><a class="brand" href="HOME">nullspace</a><a href="#try">Try it</a><a href="HOME#research">All research</a><button type="button" id="still" aria-pressed="false">Pause motion</button></header>
 <main>
 <section id="run"><div class="stage"><canvas id="c" role="img" aria-label="A 384-well lab plate in a dark room. As you scroll, real readings rise out of the wells."></canvas><div id="says"></div><nav class="jump" id="jump" aria-label="Jump to a part"></nav></div></section>
 <section id="lab"><div class="in" id="try">
@@ -60,9 +60,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
  <div class="tool"><canvas id="pl" tabindex="0" role="application" aria-label="Plate with 16 rows and 24 columns. Arrow keys move, space places or removes a control well."></canvas>
   <div class="res" aria-live="polite"><div class="big" id="cov"></div><b id="covT"></b><p id="covP"></p></div><div class="pre" id="pre" role="group" aria-label="Layouts to start from"></div></div>
  <div class="rows" id="work">
-  <div class="row"><h3>What a plate can answer, worked out before it runs</h3><div><p>Some comparisons can’t be separated from the machine, the day or the seat on the plate. The software still prints a number for them. We work out which ones those are from the plan alone, before anyone uses up a sample.</p><p><a href="https://github.com/s1g6r/nullspace/tree/main/research/nullspace">See the code</a></p></div></div>
-  <div class="row"><h3>The pattern a machine leaves on its results</h3><div><p>We measured it on public plates where every well was the same, then checked if one plate’s pattern could fix another’s. Across 105 pairs from three labs, it never did.</p><p><a href="https://github.com/s1g6r/nullspace/blob/main/PAPER.md">Read the paper draft</a></p></div></div>
-  <div class="row"><h3>Labs that run themselves</h3><div><p>When a model picks the next experiment from the last result, it can end up chasing the edge of the plate. We’re still scoping how to catch that early.</p></div></div>
+  <div class="row"><h3>Why we started with a plate</h3><div><p>Nullspace checks what an experiment can really show. A lab plate is a clean place to test that: when every well holds the same thing, any difference has to come from the machine.</p><p><a href="https://github.com/s1g6r/nullspace/blob/main/PAPER.md">Read the paper draft</a></p></div></div>
+  <div class="row"><h3>What it doesn’t show</h3><div><p>These are fifteen control plates from three labs that share one protocol, so other labs may differ. It doesn’t mean any published finding is wrong.</p><p><a href="HOME">Back to Nullspace</a></p></div></div>
  </div></div>
  <footer class="foot"><div class="in"><h2>An early lab, and open about it</h2><div><p>There’s no product, no customers and no funding yet. Everything on this page comes from public data, and the code that made it is public too.</p><p><a href="https://github.com/s1g6r/nullspace">GitHub</a><a href="https://github.com/s1g6r/nullspace/blob/main/PAPER.md">Paper draft</a><a href="#">Back to the top</a></p><p class="small">Readings: JUMP Cell Painting, plate DMSOCP38 and the control plates of source 3. Bar heights are the real values, capped where a few wells run off the scale. The lab, the lens and the cells are drawings.</p><p class="small" id="speed"></p></div></div></footer>
 </section>

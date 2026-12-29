@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nullspace</title><meta name="claude:search" content="Home page of Nullspace, an early research lab that checks whether machine-made science is true. A short scroll-driven 3D film shows a result that looks perfect from the front and falls apart from the side, then come the research areas, latest findings and links.">
+<meta name="description" content="Nullspace builds the checking side of automated science: which machine-made results can be trusted, and which can’t."><meta name="theme-color" content="#06070a">
+<style>/*FONT*/
+:root{--ink:#f1f3f6;--soft:#a5aebc;--bg:#06070a;--paper:#eceff1;--dark:#10141a;--mut:#4d5661}
+*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{font:400 17px/1.55 "Jakarta",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}a{color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:8px}
+.top{position:fixed;z-index:9;inset:0 0 auto;display:flex;gap:28px;align-items:center;padding:14px 44px;color:#fff;transition:opacity .25s,visibility .25s}.top.off{opacity:0;visibility:hidden}
+.top>*{min-height:44px;display:flex;align-items:center;text-decoration:none;font-weight:500;font-size:16px}.brand{font-weight:700!important;font-size:21px!important;letter-spacing:-.04em;margin-right:auto}
+#run{position:relative;height:1050vh}.stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:120px;background:linear-gradient(rgba(6,7,10,.8),rgba(6,7,10,0));pointer-events:none}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;transition:opacity .4s;background:radial-gradient(62% 74% at 4% 80%,rgba(6,7,10,.95) 22%,rgba(6,7,10,0)),linear-gradient(0deg,rgba(6,7,10,.7),rgba(6,7,10,0) 26%)}.stage[data-k=clear]::after{opacity:0}
+.say{position:absolute;z-index:2;left:44px;bottom:calc(100lvh - 100svh + 96px);width:min(570px,44vw);opacity:0;visibility:hidden}
+.say h1,.say h2{font-weight:600;letter-spacing:-.045em;text-wrap:balance}.say h1{font-size:clamp(38px,4.6vw,72px);line-height:1.03}.say h2{font-size:clamp(30px,3.3vw,50px);line-height:1.08}
+.say p{margin-top:16px;color:#b4bcc9;max-width:29em}
+.go{display:inline-flex;align-items:center;margin-top:26px;min-height:52px;padding:0 24px;border-radius:14px;background:var(--ink);color:#0a0c10;font-weight:650;text-decoration:none}.go:hover{background:#fff}
+.wide{position:absolute;z-index:2;left:44px;right:44px;top:50%;translate:0 -50%;display:flex;justify-content:space-between;align-items:center;font-size:clamp(34px,5vw,84px);font-weight:600;letter-spacing:calc(-.045em + var(--g,0)*.03em);line-height:1;opacity:0;visibility:hidden;text-shadow:0 2px 34px rgba(3,4,8,.85);padding:0 calc(9% - var(--g,0)*9%)}
+.jump{position:absolute;z-index:3;left:44px;right:44px;bottom:calc(100lvh - 100svh + 22px);display:flex;gap:4px}
+.jump button{flex:1 1 0;min-width:40px;min-height:44px;text-align:left;font-size:14px;color:var(--soft);position:relative;white-space:nowrap}
+.jump button::before,.jump button::after{content:"";position:absolute;left:0;right:0;top:4px;height:3px;border-radius:2px;background:rgba(241,243,246,.2)}.jump button::after{background:var(--ink);transform-origin:0 0;transform:scaleX(var(--k,0))}.jump button[aria-current=true]{color:var(--ink)}
+.light{position:relative;z-index:4;background:var(--paper);color:var(--dark)}.in{max-width:1320px;margin:auto;padding:0 44px}
+.light h2,.foot h2{font-size:clamp(34px,4.4vw,64px);line-height:1.05;letter-spacing:-.045em;font-weight:600;text-wrap:balance}.light p{color:var(--mut);max-width:33em}
+.lead{padding-top:130px;padding-bottom:84px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 72px;align-items:end}.lead p{font-size:18px}
+.work{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px 72px;align-items:center;padding-bottom:64px}
+.work img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:22px;background:#0b0e13}
+.work h3{font-size:clamp(26px,2.7vw,40px);letter-spacing:-.04em;line-height:1.1;font-weight:600;text-wrap:balance}.work p{margin-top:14px}
+.work a,.foot a{font-weight:600;color:var(--dark);text-underline-offset:4px;text-decoration-thickness:2px;display:inline-flex;min-height:44px;align-items:center}
+#latest{padding-top:56px;padding-bottom:120px}#latest h2{margin-bottom:36px}
+.post{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px 40px;align-items:baseline;padding:28px 0;border-top:2px solid #cdd4d9;text-decoration:none}.post span,.post i{color:var(--mut);font-style:normal}.post b{font-size:clamp(20px,1.9vw,28px);line-height:1.25;letter-spacing:-.03em;font-weight:600;text-wrap:balance}.post:hover b{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.foot{position:relative;z-index:4;background:var(--dark);color:#aeb7c2}.foot .in{padding-top:84px;padding-bottom:84px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 72px}.foot h2{color:#fff}.foot a{color:#fff;margin-right:26px}.foot p+p{margin-top:12px}.small{font-size:15px}
+@media(max-width:820px){
+ .top{padding:8px 20px;gap:18px}.top a:not(.brand){display:none}
+ .stage::after{background:linear-gradient(0deg,rgba(6,7,10,.96) 10%,rgba(6,7,10,.76) 30%,rgba(6,7,10,0) 54%)}
+ .say{left:20px;right:20px;width:auto;bottom:calc(100lvh - 100svh + 78px)}.say h1{font-size:38px}.say h2{font-size:29px}.say p{font-size:16px;margin-top:10px}.go{margin-top:18px}
+ .wide{left:20px;right:20px;flex-direction:column;justify-content:center;gap:calc(18px + var(--g,0)*24px);font-size:46px;padding:0}
+ .jump{left:20px;right:20px;bottom:calc(100lvh - 100svh + 10px)}.jump button{font-size:12.5px;letter-spacing:-.02em}
+ .in{padding:0 20px}.lead,.work,.foot .in{grid-template-columns:minmax(0,1fr)}.lead{padding-top:80px;padding-bottom:48px}.lead p{font-size:17px}.work{gap:18px;padding-bottom:52px}.work img{border-radius:16px;aspect-ratio:4/3}
+ #latest{padding-top:28px;padding-bottom:72px}#latest h2{margin-bottom:24px}.post{grid-template-columns:1fr auto;padding:22px 0}.post b{grid-column:1/-1;grid-row:2}.foot .in{padding-top:56px;padding-bottom:60px}
+}
+</style></head><body>
+<header class="top"><a class="brand" href="#">nullspace</a><a href="#research">Research</a><a href="#latest">Latest</a><button type="button" id="still" aria-pressed="false">Pause motion</button></header>
+<main>
+<section id="run"><div class="stage"><canvas id="c" role="img" aria-label="A glowing helix that looks perfect from the front and falls apart when you move to the side. Then a lab run by robots, and a gate that sorts what passes through it."></canvas><div id="says"></div><nav class="jump" id="jump" aria-label="Jump to a part"></nav></div></section>
+<section class="light" id="research">
+ <div class="in lead"><h2>We work out which results can be trusted, and which can’t</h2><p>Machines are making scientific claims much faster than people can check them. We’re building the checking half. Biology comes first, because it already runs on robots and a lot of its data is public.</p></div>
+ <article class="in work"><img src="img/side.webp" alt="The same helix seen from the side, scattered into orange pieces" loading="lazy" width="1280" height="800"><div><h3>What an experiment can’t see</h3><p>Every experiment has questions it can’t answer, whatever number the software prints. We find those from the plan alone, before anyone uses up a sample.</p><p><a href="https://github.com/s1g6r/nullspace/tree/main/research/nullspace">See the method in code</a></p></div></article>
+ <article class="in work"><img src="img/plate.webp" alt="Bars rising out of a lab plate where every well holds the same thing" loading="lazy" width="1280" height="800"><div><h3>What the machine adds by itself</h3><p>Instruments leave their own pattern on the data, and it can look just like biology. Our first study measured it on public lab plates, and one plate’s pattern never fixed another’s.</p><p><a href="PLATE">See the first study</a></p></div></article>
+ <article class="in work"><img src="img/loop.webp" alt="A robot arm moving lab plates around a ring" loading="lazy" width="1280" height="800"><div><h3>Labs that fool themselves</h3><p>A model that learns from its own experiments can end up chasing a quirk of the machine instead of a drug. We’re scoping how to catch that before it reaches the training data.</p></div></article>
+ <div class="in" id="latest"><h2>Latest from the lab</h2>
+  <a class="post" href="PLATE"><span>First study</span><b>Every well was the same, and the machine still saw differences</b><i>December 2026</i></a>
+  <a class="post" href="https://github.com/s1g6r/nullspace/blob/main/PAPER.md"><span>Paper draft</span><b>Where the control wells sit decides what a screen can correct</b><i>December 2026</i></a>
+  <a class="post" href="https://github.com/s1g6r/nullspace"><span>Code</span><b>The library, the scripts and every number we’ve published</b><i>December 2026</i></a></div>
+</section>
+</main>
+<footer class="foot"><div class="in"><h2>An early lab, and open about it</h2><div><p>There’s no product, no customers and no funding yet. Our numbers come from public data, and the code is public too.</p><p><a href="https://github.com/s1g6r/nullspace">GitHub</a><a href="#">Back to the top</a></p><p class="small">The helix, the robots and the check are drawings of the idea, not results.</p><p class="small" id="speed"></p></div></div></footer>
+<script>(function(){var c=document.createElement("canvas"),ok=false;try{ok=!!c.getContext("webgl2")}catch(e){}if(!ok){var r=document.getElementById("run");r.style.height="auto";r.innerHTML='<div style="padding:140px 24px 90px;max-width:40em;margin:auto"><h1 style="font-size:40px;line-height:1.1;letter-spacing:-.04em">Who checks the science that machines make?</h1><p style="margin-top:18px">Nullspace builds the checking side of automated science, starting in biology. This browser has 3D drawing turned off, so the film is skipped.</p></div>'}})()</script>
+<script>/*APP*/</script></body></html>

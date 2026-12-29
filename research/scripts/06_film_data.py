@@ -1,4 +1,4 @@
-"""Numbers behind the 3D film on the site (film/src/data.json).
+"""Numbers behind the 3D film on the site (film/plate/src/data.json).
 
 Run after 01_build_fields.py, which needs the control-only plates in raw/dmso/.
 Writes per-well activity for one real plate (DMSOCP38), the batch-averaged
@@ -47,4 +47,4 @@ json.dump({"plate": flat(plate), "jump": flat(grid["jump_cols_2_23"]), "strat": 
            "pairs": [round(-float(x["pct_removed_naive"]), 1) for x in pairs],
            "pairSame": [int(x["level"] == "same source") for x in pairs],
            "cov": [round(float(r["ring_cov"]), 2) for r in audit]},
-          open("film/src/data.json", "w"), separators=(",", ":"))
+          open("film/plate/src/data.json", "w"), separators=(",", ":"))

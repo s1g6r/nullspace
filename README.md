@@ -61,9 +61,15 @@ stated at length and on purpose.
 
 ## The site
 
-`site/index.html` is one self-contained file, built from `film/`. Edit
-`film/src/`, then `cd film && npm install && npm run build`. The numbers in it
-come from `research/scripts/06_film_data.py`.
+Two pages, both built from `film/`:
+
+- `site/index.html` is the home page: what Nullspace is for, the research
+  areas and the latest work. Source in `film/home/src/`. The helix, robots and
+  check are drawings of the idea, not results.
+- `site/plate/index.html` is the first study. Source in `film/plate/src/`, and
+  its numbers come from `research/scripts/06_film_data.py`.
+
+To rebuild both: `cd film && npm install && npm run build`.
 
 The page before it is still here as `site/index.src.html` with `site/scene.js`
 and `tools/build.py`.
