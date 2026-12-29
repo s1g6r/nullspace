@@ -61,5 +61,9 @@ stated at length and on purpose.
 
 ## The site
 
-`site/index.html` is self-contained — no build step, no dependencies. Serve the
-directory, or deploy it to any static host.
+`site/index.html` is one self-contained file, built from `film/`. Edit
+`film/src/`, then `cd film && npm install && npm run build`. The numbers in it
+come from `research/scripts/06_film_data.py`.
+
+The page before it is still here as `site/index.src.html` with `site/scene.js`
+and `tools/build.py`.

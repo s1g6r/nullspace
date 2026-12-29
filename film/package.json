@@ -1,0 +1,1 @@
+{ "name": "nullspace-film", "private": true, "type": "module", "scripts": { "build": "node build.mjs" }, "dependencies": { "@fontsource-variable/plus-jakarta-sans": "*", "esbuild": "*", "three": "0.188.0" } }

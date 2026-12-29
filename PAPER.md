@@ -22,8 +22,8 @@ correction interpolates or extrapolates. Across 1,872 JUMP compound plates,
 median coverage is 0.25 and 89% fall below 0.5; a linear correction fitted on
 that quarter-range inflates spurious activity 2.8-fold. Coverage is computable
 from layout metadata before a plate is run, and at fixed control count a
-ring-stratified layout reduces spurious activity by 14% relative to the
-layout JUMP actually used and 32% relative to placing controls on the outer ring.
+ring-stratified layout reduces spurious activity by 13% relative to the
+layout JUMP actually used and 24% relative to placing controls on the outer ring.
 
 ## 1. The problem
 
