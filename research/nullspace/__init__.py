@@ -3,6 +3,7 @@ from .design import PlateDesign, encode_nuisance, encode_treatment
 from .identifiability import (
     aliasing_fraction,
     contrast_report,
+    is_estimable,
     unidentifiable_dimension,
     variance_inflation,
 )
@@ -13,6 +14,7 @@ __all__ = [
     "encode_treatment",
     "aliasing_fraction",
     "contrast_report",
+    "is_estimable",
     "unidentifiable_dimension",
     "variance_inflation",
 ]

@@ -101,6 +101,29 @@ def unidentifiable_dimension(
     return int(rank_before - rank_after)
 
 
+def is_estimable(
+    X: np.ndarray, Z: np.ndarray, v: np.ndarray, tol: float = 1e-8
+) -> bool:
+    """Can the design estimate contrast v at all once the nuisance terms are in?
+
+    v is estimable only if it lies in the row space of X after the nuisance
+    columns are projected out. aliasing_fraction answers a different question:
+    it measures the length of Xv that survives, and Xv can keep some length
+    even when no unbiased estimate of v exists. If drug A only ever sits in
+    one column, A minus control loses about half its length but cannot be
+    told apart from that column by any estimator.
+    """
+    if not np.any(v):
+        return True
+    ones = np.ones((X.shape[0], 1))
+    A = residual_maker(np.hstack([ones, Z])) @ X
+    _, s, Vt = np.linalg.svd(A, full_matrices=False)
+    scale = np.linalg.norm(X, 2)
+    R = Vt[s > tol * scale] if scale > 0 else Vt[:0]
+    left = v - R.T @ (R @ v)
+    return bool(np.linalg.norm(left) <= 1e-6 * np.linalg.norm(v))
+
+
 def pairwise_contrast(names: list[str], a: str, b: str) -> np.ndarray:
     """Contrast vector for 'level a minus level b'."""
     v = np.zeros(len(names))
@@ -116,10 +139,11 @@ class ContrastResult:
     vif: float
     n_treatment: int
     n_reference: int
+    estimable: bool = True
 
     @property
     def verdict(self) -> str:
-        if self.alias >= 0.999:
+        if not self.estimable or self.alias >= 0.999:
             return "unidentifiable"
         if self.alias >= 0.5:
             return "severely aliased"
@@ -150,13 +174,15 @@ def contrast_report(
             continue
         v = pairwise_contrast(xn, t, reference)
         a = aliasing_fraction(X, Z, v)
+        ok = is_estimable(X, Z, v)
         rows.append(
             ContrastResult(
                 name=t,
                 alias=a,
-                vif=variance_inflation(a, cap=vif_cap),
+                vif=variance_inflation(a, cap=vif_cap) if ok else float(vif_cap),
                 n_treatment=int(counts.get(t, 0)),
                 n_reference=int(counts.get(reference, 0)),
+                estimable=ok,
             )
         )
     df = pd.DataFrame(
@@ -165,7 +191,7 @@ def contrast_report(
                 "treatment": r.name,
                 "alias_fraction": r.alias,
                 "variance_inflation": r.vif,
-                "effective_n": r.n_treatment * (1.0 - r.alias),
+                "effective_n": r.n_treatment * (1.0 - r.alias) if r.estimable else 0.0,
                 "n_wells": r.n_treatment,
                 "verdict": r.verdict,
             }
@@ -188,7 +214,9 @@ def design_audit(design, reference: str | None = None) -> dict:
         if len(rep):
             out["median_alias"] = float(rep["alias_fraction"].median())
             out["max_alias"] = float(rep["alias_fraction"].max())
-            out["frac_unidentifiable"] = float((rep["alias_fraction"] >= 0.999).mean())
-            out["frac_severe"] = float((rep["alias_fraction"] >= 0.5).mean())
+            out["frac_unidentifiable"] = float((rep["verdict"] == "unidentifiable").mean())
+            out["frac_severe"] = float(
+                rep["verdict"].isin(["unidentifiable", "severely aliased"]).mean()
+            )
             out["n_contrasts"] = int(len(rep))
     return out

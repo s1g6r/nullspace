@@ -108,3 +108,16 @@ with no replacement; body measure running to about 80 characters; and no
 outbound link to the code anywhere on a page whose entire argument is "check
 this yourself". All were real and all are fixed, except the last, which is
 blocked on the repository not existing yet.
+
+### The per-contrast label missed blind contrasts (2026-12-29)
+`contrast_report` labelled a contrast "unidentifiable" only when its alias
+fraction reached 0.999. That fraction measures how much of the contrast's
+length survives the nuisance terms, which is not the same as whether it can be
+estimated. A drug that sits only in the last column scored 0.53 and was called
+"severely aliased" although no estimator can separate it from that column.
+
+Now each contrast is checked for estimability first (`is_estimable`). Checked
+against ordinary least squares on 3,087 contrasts from 400 random small plates:
+no disagreements. The old label missed 813 of the 1,536 that cannot be
+estimated. `unidentifiable_dimension` was already right, and no result in the
+paper uses this label.
